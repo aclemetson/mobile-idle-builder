@@ -845,7 +845,7 @@
       "depth_in_tree": 0,
       "cost_base_currency": 100,
       "cost_prestige_currency": 0,
-      "duration_seconds": 10,
+      "duration_seconds": 5,
       "unlocks_items": ["proton", "neutron"],
       "unlocks_recipes": ["proton", "neutron"],
       "unlocks_buildings": ["strong_force_combiner"],
@@ -887,7 +887,7 @@
       "depth_in_tree": 0,
       "cost_base_currency": 25,
       "cost_prestige_currency": 0,
-      "duration_seconds": 20,
+      "duration_seconds": 5,
       "unlocks_items": [],
       "unlocks_recipes": [],
       "unlocks_buildings": ["harvester"],
@@ -29800,7 +29800,7 @@
         },
         {
           "speaker_name": "The Architect",
-          "text": "See that glowing blue field? An Electron Field, full of free electrons. Every atom you will ever build needs them.",
+          "text": "See that glowing field? An Electron Field, full of free electrons. Every atom you will ever build needs them.",
           "portrait_path": "TODO",
           "pause_game": true,
           "highlight_target": "electron_field",
@@ -30264,20 +30264,7 @@
       "lines": [
         {
           "speaker_name": "The Architect",
-          "text": "The Generator produces electron volts which most facilities use for power. Any facility within its radius draws from it automatically. Place one near the Combiner.",
-          "portrait_path": "TODO",
-          "pause_game": false,
-          "highlight_target": "",
-          "action": ""
-        }
-      ]
-    },
-    {
-      "id": "link_generator_context",
-      "lines": [
-        {
-          "speaker_name": "The Architect",
-          "text": "The Combiner is already inside the Generator's power field, so it comes online the moment a generator is in range. It draws $strong_force_combiner.power eV, well within the Generator's $basic_generator.output eV output. Watch the power readout up top: if total draw ever exceeds supply, everything slows down.",
+          "text": "The Generator produces electron volts which most facilities use for power. Any facility within its radius draws from it automatically. Place one near the Combiner, then watch the power readout up top: if total draw ever exceeds supply, everything slows down.",
           "portrait_path": "TODO",
           "pause_game": false,
           "highlight_target": "",
@@ -31517,13 +31504,6 @@
         "dialogue_id": "place_generator_context",
         "pulse_button_id": "btn-place-basic_generator", "highlight_target": "spot:basic_generator@5,13,0", "highlight_mode": "Full"
       }
-    },
-    {
-      "id": "link_generator",
-      "_comment": "Power is proximity-based: a generator within its influence radius powers the building automatically. No manual linking. Advances when the Combiner becomes powered (consumer_powered fires from PowerGridState).",
-      "hint": "The Combiner powers on automatically while a generator is in range. Keep generators close to the buildings they power.",
-      "advance_condition": { "type": "UiEvent", "ui_event_id": "consumer_powered" },
-      "on_enter": { "dialogue_id": "link_generator_context" }
     },
     {
       "id": "route_quarks_to_sfc",

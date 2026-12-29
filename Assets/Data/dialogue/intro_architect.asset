@@ -21,8 +21,8 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: See that glowing blue field? An Electron Field, full of free electrons.
-      Every atom you will ever build needs them.
+    text: See that glowing field? An Electron Field, full of free electrons. Every
+      atom you will ever build needs them.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: electron_field

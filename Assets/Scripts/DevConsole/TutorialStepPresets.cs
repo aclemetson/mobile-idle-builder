@@ -28,7 +28,6 @@ namespace MobileIdleBuilder.Dev
             { "place_quark_harvester",        412 },   // two more Harvesters: 150e + 225e (1.5x purchase scaling)
             { "place_sfc",                   350 },   // Combiner 200e + Generator 150e, both covered by the reward
             { "place_generator",             150 },   // after -200e Combiner
-            { "link_generator",               150 },   // enough for 150e Generator
             { "route_quarks_to_sfc",           50 },
             { "configure_sfc_recipes",         50 },
             { "route_nucleons_to_demon",        50 },
@@ -110,7 +109,6 @@ namespace MobileIdleBuilder.Dev
             { "place_quark_harvester",          250f },
             { "place_sfc",                      500f },
             { "place_generator",                700f },
-            { "link_generator",               1_000f },
             { "route_quarks_to_sfc",          2_000f },
             { "configure_sfc_recipes",        2_500f },
             { "route_nucleons_to_demon",      3_000f },

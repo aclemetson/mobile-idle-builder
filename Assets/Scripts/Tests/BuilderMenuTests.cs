@@ -84,6 +84,21 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void TabHolding_FindsTheTutorialCardsTab()
+        {
+            // g10 playtest: the Builder opened on Harvest while the tutorial asked for the Strong Force Combiner.
+            var pages = new Dictionary<string, VisualElement>
+            {
+                ["harvest"]    = new VisualElement(),
+                ["production"] = new VisualElement(),
+            };
+            pages["production"].Add(new Button { name = TutorialPulseResolver.PlaceButtonName("strong_force_combiner") });
+            Assert.AreEqual("production", BuilderMenu.TabHolding(pages, TutorialPulseResolver.PlaceButtonName("strong_force_combiner")));
+            Assert.IsNull(BuilderMenu.TabHolding(pages, TutorialPulseResolver.PlaceButtonName("basic_generator")), "no card");
+            Assert.IsNull(BuilderMenu.TabHolding(pages, null));
+        }
+
+        [Test]
         public void Card_KeepsTheTutorialHooks_AndShowsAGlyphWithoutAPicture()
         {
             var place = new Button { name = TutorialPulseResolver.PlaceButtonName("atomic_assembler") };

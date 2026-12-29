@@ -310,6 +310,20 @@ namespace MobileIdleBuilder
             _prestigeUi?.SetECSContext(_em);
         }
 
+        /// <summary>
+        /// The button the running tutorial step pulses (e.g. "btn-place-strong_force_combiner"), or null when no
+        /// tutorial step is running. The Builder opens on the tab holding that card (g10 playtest).
+        /// </summary>
+        public string TutorialPulseButtonId()
+        {
+            if (!_ecsReady || _tutorialQuery.IsEmpty) return null;
+            var state = _tutorialQuery.GetSingleton<TutorialStateData>();
+            var steps = TutorialFlowSO.Current != null ? TutorialFlowSO.Current.steps : null;
+            if (!state.IsActive || steps == null || state.CurrentStepIndex < 0 || state.CurrentStepIndex >= steps.Length)
+                return null;
+            return steps[state.CurrentStepIndex]?.onEnter?.pulseButtonId;
+        }
+
         // Belt-tool button gate (#649): hidden before the main tutorial's first belt step. Not ready = loading.
         TutorialFlowSO _beltFlow;
         int            _beltFlowFirstStep = -1;

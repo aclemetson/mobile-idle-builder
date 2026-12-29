@@ -716,43 +716,6 @@ MonoBehaviour:
     rewardEntropy: 0
     crewSites: 0
     rewardItems: []
-  - id: link_generator
-    hintText: The Combiner powers on automatically while a generator is in range.
-      Keep generators close to the buildings they power.
-    advanceCondition:
-      type: 3
-      anyOf: 0
-      items: []
-      uiEventId: consumer_powered
-      researchId: 
-      minCount: 0
-      buildingType: -1
-      buildingIsEntropySink: 0
-      fromBuildingType: -1
-      minLevel: 0
-      fieldId: 
-      recipeId: -1
-      requireCell: 0
-      cell: {x: 0, y: 0}
-      cycleId: 
-    skipCondition:
-      researchId: 
-      skipToId: 
-    onEnter:
-      dialogue: {fileID: 11400000, guid: d15886738612d6e448d37625fb8b8023, type: 2}
-      highlightTarget: 
-      highlightMode: 0
-      blockCollection: 0
-      collectionFilter: None
-      pulseButtonId: 
-      demonHighlightItemIds: 
-      buildingInteractionGate: 0
-      lockedMessages: []
-    lockedResearchIds: []
-    isSubstep: 0
-    rewardEntropy: 0
-    crewSites: 0
-    rewardItems: []
   - id: route_quarks_to_sfc
     hintText: Place a Conveyor Belt from the glowing tile in front of a quark Harvester
       to the glowing tile below the Combiner. Do this for both quark Harvesters.

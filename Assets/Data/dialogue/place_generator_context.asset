@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: The Generator produces electron volts which most facilities use for power.
+    text: 'The Generator produces electron volts which most facilities use for power.
       Any facility within its radius draws from it automatically. Place one near
-      the Combiner.
+      the Combiner, then watch the power readout up top: if total draw ever exceeds
+      supply, everything slows down.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

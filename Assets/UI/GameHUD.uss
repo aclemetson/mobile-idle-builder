@@ -1710,6 +1710,15 @@
     text-overflow: ellipsis;
 }
 
+/* The belt bar carries up to five buttons, which left its instruction at "Tap the next p..." on a phone (g10
+   playtest): let it wrap instead. */
+#conveyor-label {
+    white-space: normal;
+    overflow: visible;
+    min-width: 72px;
+    margin-right: var(--spacing-sm);
+}
+
 /* Belt glow legend (#301a). Swatch colours duplicate the GridRenderer fields:
    ConveyorEndpointColor (green), ConveyorGhostColor (orange), tutorialHighlightColor (amber). */
 .conveyor-legend {
