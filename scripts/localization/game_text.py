@@ -5,7 +5,8 @@
     python scripts/localization/game_text.py --todo es out.json   # {key: English} still to translate
     python scripts/localization/game_text.py --apply es in.json   # {key: translation} -> the table
 
-The English lives only in game_data.json, achievements.json, the UXML files the game loads (`UXML`) and, in code, the
+The English lives only in game_data.json, achievements.json, the season files (Assets/Resources/Seasons,
+live-ops/seasons), the UXML files the game loads (`UXML`) and, in code, the
 literals passed to `Loc.Ui("...")` and catalogues shown through `Loc.Data`: the literals between `// loc:begin` and
 `// loc:end`, or on a line ending in `// loc:text`. The game looks a translation up by its English text
 (`Loc.Data`), so the keys here (`item.proton.name`, `dialogue.intro_welcome.1`, `hint.<step>`) only organise the file;
@@ -101,6 +102,14 @@ def strings(gd=None):
         section("task", (wt or {}).get("stages"), name="display_name")
     section("achievement", json.loads((DATA / "achievements.json").read_text(encoding="utf-8"))["achievements"],
             name="displayName", desc="description")
+    # Seasons (#642): the build's own and every one Publish Season can send (names and task text go through
+    # Loc.Data). A season published later needs a build for its new text; until then it shows in English.
+    for folder in (ROOT / "Assets" / "Resources" / "Seasons", ROOT / "live-ops" / "seasons"):
+        for path in sorted(folder.glob("*.json")):
+            season = json.loads(path.read_text(encoding="utf-8"))
+            add(f"season.{season['id']}.name", season.get("name"))
+            for task in (season.get("tasks") or []) + (season.get("daily") or []):
+                add(f"season.task.{task['id']}", task.get("text"))
 
     retired = {c["dialogue"] for s in dialogue_editor.build(gd)["sections"] if s["id"] == "retired" for c in s["cards"]}
     for d in gd["dialogues"]:

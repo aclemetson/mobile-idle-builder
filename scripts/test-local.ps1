@@ -104,6 +104,18 @@ if ($haveResults) {
     $failed = $run.failed
     $total  = $run.total
     Write-Host "[tests] $passed passed / $failed failed / $total total"
+
+    # Name every skipped test, so a guard that ignores itself here (UI layout tests skip under
+    # -nographics) shows up in the log instead of passing silently (#1058).
+    $skipped = @($xml.SelectNodes("//test-case[@result='Skipped']"))
+    if ($skipped.Count -gt 0) {
+        Write-Host "[tests] $($skipped.Count) skipped:"
+        foreach ($case in $skipped) {
+            $reason = $case.reason.message.InnerText
+            if ($reason) { $reason = $reason.Trim() -replace '\s+', ' ' }
+            Write-Host "[tests]   $($case.fullname) -- $reason"
+        }
+    }
     if ([int]$failed -gt 0 -and -not $env:CI) { Start-Process $resultsFile }
     $exitCode = if ([int]$failed -gt 0) { 1 } else { 0 }
 
