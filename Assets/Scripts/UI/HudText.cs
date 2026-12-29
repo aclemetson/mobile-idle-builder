@@ -116,51 +116,100 @@ namespace MobileIdleBuilder
             return string.Join("  +  ", parts);
         }
 
+        /// <summary>One line of a recipe card's ingredient table: picture, symbol, how many there are, how many one craft takes.</summary>
+        internal readonly struct IngredientRow
+        {
+            public readonly Sprite Icon;
+            public readonly string Symbol;
+            public readonly long   Have;   // below 0: not known here (shows a dash)
+            public readonly int    Need;
+
+            public IngredientRow(Sprite icon, string symbol, long have, int need)
+            {
+                Icon = icon; Symbol = symbol; Have = have; Need = need;
+            }
+        }
+
+        /// <summary>The Have cell: a short count ("1.2k"), or a dash when the count is not known.</summary>
+        internal static string HaveText(long have) => have < 0 ? "–" : ShortNumber(have);
+
+        /// <summary>
+        /// Fills <paramref name="table"/> with a header row and one row per ingredient (owner 2026-12-29: the chip line
+        /// wrapped and cut counts off). With <paramref name="haveHeader"/> null there is no Have column (the crew world).
+        /// Built through <paramref name="ui"/> so the building inspector's timed redraw reuses the rows. Nothing in it takes
+        /// a tap, so a table inside a picker button leaves the tap to the button.
+        /// </summary>
+        internal static void FillIngredientTable(ElementReuse ui, VisualElement table, IReadOnlyList<IngredientRow> rows, string haveHeader)
+        {
+            ui.Own(table);
+            ui.Class(table, "ing-table");
+            table.pickingMode = PickingMode.Ignore;
+            if (rows == null || rows.Count == 0) return;
+
+            var head = ui.Take<VisualElement>(table, "head");
+            ui.Class(head, "ing-row");
+            ui.Class(head, "ing-row--head");
+            head.pickingMode = PickingMode.Ignore;
+            Cell(ui.Take<VisualElement>(head, "icon"), ui, "ing-icon");
+            Cell(ui.Label(head, "name", Loc.Ui("Item")), ui, "ing-name");
+            if (haveHeader != null) Cell(ui.Label(head, "have", haveHeader), ui, "ing-num");
+            Cell(ui.Label(head, "need", Loc.Ui("Need")), ui, "ing-num");
+
+            foreach (var r in rows)
+            {
+                var row = ui.Take<VisualElement>(table, "row");
+                ui.Class(row, "ing-row");
+                row.pickingMode = PickingMode.Ignore;
+                var icon = Cell(ui.Take<VisualElement>(row, "icon"), ui, "ing-icon");
+                var bg = r.Icon != null ? new StyleBackground(r.Icon) : new StyleBackground(StyleKeyword.None);
+                if (icon.style.backgroundImage != bg) icon.style.backgroundImage = bg;
+                Cell(ui.Label(row, "name", r.Symbol ?? ""), ui, "ing-name");
+                if (haveHeader != null)
+                {
+                    var have = Cell(ui.Label(row, "have", HaveText(r.Have)), ui, "ing-num");
+                    ui.Class(have, "ing-have--met",     r.Have >= 0 && r.Have >= r.Need);
+                    ui.Class(have, "ing-have--missing", r.Have >= 0 && r.Have <  r.Need);
+                }
+                Cell(ui.Label(row, "need", r.Need.ToString()), ui, "ing-num");
+            }
+        }
+
+        static T Cell<T>(T e, ElementReuse ui, string ussClass) where T : VisualElement
+        {
+            ui.Class(e, ussClass);
+            e.pickingMode = PickingMode.Ignore;
+            return e;
+        }
+
+        /// <summary>
+        /// The Recipes panel's ingredient table: each input with how many the inventory holds. Null
+        /// <paramref name="inventoryCounts"/> (the crew world makes nothing from the inventory) leaves out the Have column.
+        /// </summary>
         internal static VisualElement BuildIngredientsUI(
             RecipeJson recipe,
             Dictionary<int, int> inventoryCounts)
         {
-            var row = new VisualElement();
-            row.AddToClassList("recipe-inputs-row");
-
-            if (recipe.inputs == null || recipe.inputs.Count == 0)
-                return row;
-
-            bool first = true;
-            foreach (var input in recipe.inputs)
-            {
-                if (!first)
+            var rows = new List<IngredientRow>();
+            if (recipe?.inputs != null)
+                foreach (var input in recipe.inputs)
                 {
-                    var sep = new Label("+");
-                    sep.AddToClassList("recipe-input-sep");
-                    row.Add(sep);
-                }
-                first = false;
-
-                var item   = ItemDatabase.Instance?.Get(input.id);
-                string sym = item?.symbol ?? item?.DisplayName ?? input.id;
-
-                var inputIcon = MakeItemIcon(item?.icon, "recipe-input-icon");
-                if (inputIcon != null) row.Add(inputIcon);
-
-                // No inventory counts (the crew world makes nothing from the inventory): just what one craft takes.
-                if (inventoryCounts == null)
-                {
-                    var plain = new Label($"{input.quantity} {sym}");
-                    plain.AddToClassList("recipe-input-plain");
-                    row.Add(plain);
-                    continue;
+                    var item   = ItemDatabase.Instance?.Get(input.id);
+                    string sym = !string.IsNullOrEmpty(item?.symbol) ? item.symbol : item?.DisplayName ?? input.id;
+                    long have  = 0;
+                    if (inventoryCounts != null)
+                    {
+                        int itemId = ItemDatabase.Instance?.GetItemId(input.id) ?? -1;
+                        if (itemId >= 0 && inventoryCounts.TryGetValue(itemId, out int c)) have = c;
+                    }
+                    rows.Add(new IngredientRow(item?.icon, sym, have, input.quantity));
                 }
 
-                int itemId = ItemDatabase.Instance?.GetItemId(input.id) ?? -1;
-                int count  = (itemId >= 0 && inventoryCounts.TryGetValue(itemId, out int c)) ? c : 0;
-
-                var lbl = new Label($"{count}/{input.quantity} {sym}");
-                lbl.AddToClassList(count >= input.quantity ? "recipe-input-met" : "recipe-input-missing");
-                row.Add(lbl);
-            }
-
-            return row;
+            var table = new VisualElement();
+            var ui = new ElementReuse();
+            ui.Begin(table);
+            FillIngredientTable(ui, table, rows, inventoryCounts == null ? null : Loc.Ui("Have"));
+            ui.End();
+            return table;
         }
     }
 }
