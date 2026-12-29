@@ -54,7 +54,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The crew world's truck dock rules (C5a; docs/agents/tasks/crew-c5a-trucks-dock.md), pure and unit-tested. They mirror
+    /// The crew world's truck dock rules (C5a; docs/agents/tasks/archive/crew-c5a-trucks-dock.md), pure and unit-tested. They mirror
     /// <c>EngSim.Trucking</c>, <c>NewOrder</c>, <c>OrderItems</c>, <c>OrderPay</c> and the spot sale in <c>Payday</c> (the numbers
     /// the crew sim tuned). <see cref="CrewService"/> wraps them with the wallet, the dock's buffers and the loaders.
     /// <list type="bullet">

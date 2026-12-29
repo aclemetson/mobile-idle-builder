@@ -121,7 +121,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// The reverse of a merge, for a Belt Splitter. Each exit takes its own slice of the inbound edge
+        /// The reverse of a merge, for a belt split (a belt tile with a BeltSplit). Each exit takes its own slice of the inbound edge
         /// and widens to a full belt by its exit edge, so branches never overlap (translucent water would
         /// double up and its streaks would cross). Both ends line up exactly with the neighbouring belts:
         /// across the inbound edge uv.x runs 0 to 1 over all the slices together, and across each exit

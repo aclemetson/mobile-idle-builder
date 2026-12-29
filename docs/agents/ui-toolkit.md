@@ -147,7 +147,7 @@ State: `_pivot` is authoritative and is pushed to the pivot transform. Yaw and p
 - **Desktop**: the scroll wheel zooms. A middle-mouse drag orbits (`HandleMouseOrbit`).
 - **Compass / reset**: the HUD `btn-compass` (`HudChromeSubController`, right edge at 25%) calls `ResetView()`. That triggers Cinemachine axis recentering for yaw and pitch (`Recentering.Enabled` is false, so nothing auto-recenters; `Time` = `resetDuration`), and SmoothDamps the pivot to `GridCentre()` and the FOV to `DefaultFOV`. Any camera input cancels the reset. The needle rotates to `YawDegrees`. The button dims when `IsAtDefaultView` is true and is disabled while `IsPanLocked` is true.
 - **Lock**: rotation, tilt, pan and the reset are gated by `_panLocked` (`SetPanLocked`); pinch zoom still works. Maxwell's Demon locks the camera, and the placement controllers release it. **Destroy and conveyor modes do NOT lock it.**
-- **Tutorial**: `PanTo(worldPos)` and `ResumeFollow()` lerp `_pivot` toward the target (API-compatible with the old `IsometricCameraFollow`).
+- **Tutorial**: `PanTo(worldPos)` and `ResumeFollow()` lerp `_pivot` toward the target.
 
 ## Building placement (tap-to-position + confirm popup)
 

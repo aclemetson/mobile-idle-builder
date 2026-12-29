@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// The crew world's tutorial events (C10a; docs/agents/tasks/crew-c10a-tutorial.md), pure and unit-tested. A step waits on a
+    /// The crew world's tutorial events (C10a; docs/agents/tasks/archive/crew-c10a-tutorial.md), pure and unit-tested. A step waits on a
     /// <c>UiEvent</c> that is not a click but a state of the crew: <c>crew_&lt;role&gt;_hired</c> (anyone of that role is on the roster:
     /// <see cref="CrewRules.HasRole"/>) and <c>crew_first_sale</c> (the run has earned money: trucks, the dock's spot sale or a vein tap).
     /// <c>TutorialOverlayController</c> polls <see cref="IsMet"/> every frame for the current step, so a step whose event is already true

@@ -152,7 +152,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The crew world's transporters at work (C4b; docs/agents/tasks/crew-c4b-transporters.md). Runs a few times a second on the
+    /// The crew world's transporters at work (C4b; docs/agents/tasks/archive/crew-c4b-transporters.md). Runs a few times a second on the
     /// <b>main thread</b>, driven by <see cref="CrewService"/>: it never writes a buffer from a job (the move jobs only
     /// touch <see cref="CrewAgent"/>), and the ECS reads and writes here go through the <c>EntityManager</c>, which completes
     /// the scheduled move jobs first (and <see cref="CrewFlowFieldCache.Pending"/> is completed explicitly before the agents

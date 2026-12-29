@@ -8,7 +8,7 @@ using UnityEngine;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// Player-facing text by key, in the player's language (f7, docs/agents/tasks/feature-localization.md).
+    /// Player-facing text by key, in the player's language (f7, docs/agents/tasks/archive/feature-localization.md).
     ///
     /// Tables: Resources/Localization/&lt;code&gt;.json ({"entries":[{"key","text","src"}]}); en is the source of
     /// truth, other languages store the English they were translated from in <c>src</c>. A missing entry, or one

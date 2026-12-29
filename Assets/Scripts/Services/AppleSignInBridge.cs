@@ -21,7 +21,7 @@ namespace MobileIdleBuilder
             UGSCloudSaveService.AppleAuthProvider = SignInAsync;
             UGSCloudSaveService.AppleAuthorizationCodeSink = StoreTokenAsync;
             UGSCloudSaveService.AppleAccessProvider = CheckAccessAsync;
-            Debug.Log("[AppleSignInBridge] Registered.");
+            GameLogger.Info("[AppleSignInBridge] Registered.");
         }
 
         /// <summary>Cloud Code StoreAppleToken: keeps a refresh token server-side so account deletion can revoke it.</summary>

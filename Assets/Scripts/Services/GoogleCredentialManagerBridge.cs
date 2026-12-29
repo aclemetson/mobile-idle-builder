@@ -23,7 +23,7 @@ namespace MobileIdleBuilder
             UGSCloudSaveService.GoogleAuthProvider = GetCredentialAsync;
             UGSCloudSaveService.GoogleClearState   = ClearState;
             UGSCloudSaveService.QuietGoogleMayShowUi = true;
-            Debug.Log("[GoogleCredentialManagerBridge] Registered.");
+            GameLogger.Info("[GoogleCredentialManagerBridge] Registered.");
         }
 
         static async Task<GoogleCredential> GetCredentialAsync(GoogleAuthMode mode)
@@ -54,7 +54,7 @@ namespace MobileIdleBuilder
             string detail = java.CallStatic<string>("errorMessage");
             if (!interactive && kind == GoogleSignInErrors.Canceled) AuthSessionPolicy.RecordQuietGoogleDeclined();
             string text = GoogleSignInErrors.DescribeAndroid(kind, detail);
-            Debug.LogWarning($"[GoogleCredentialManagerBridge] Sign-in failed: {text}");
+            GameLogger.Warning($"[GoogleCredentialManagerBridge] Sign-in failed: {text}");
             throw new Exception(text);
         }
 

@@ -12,7 +12,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The crew world's wear and maintenance rules (C6c; docs/agents/tasks/crew-c6c-wear-maintenance.md) as plain static functions, no Unity,
+    /// The crew world's wear and maintenance rules (C6c; docs/agents/tasks/archive/crew-c6c-wear-maintenance.md) as plain static functions, no Unity,
     /// unit-tested. They mirror the crew sim's <c>wearRate</c>, <c>maintainRate</c> and condition step. <see cref="CrewService"/> ticks the
     /// wear, <see cref="CrewHauler"/> drives the builders with these.
     /// <list type="bullet">
