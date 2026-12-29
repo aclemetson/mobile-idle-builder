@@ -31,12 +31,14 @@ namespace MobileIdleBuilder
         protected override void Awake()
         {
             base.Awake();
+            if (Instance != this) return;   // a duplicate: destroyed by the base, must not count achievements too
             AchievementService.Triggered += OnTriggered;
         }
 
-        void OnDestroy()
+        protected override void OnDestroy()
         {
             if (Instance == this) AchievementService.Triggered -= OnTriggered;
+            base.OnDestroy();
         }
 
         // ── Definition ────────────────────────────────────────────────────────
@@ -340,42 +342,70 @@ namespace MobileIdleBuilder
             _syncing = true;
             try
             {
-                if (!state.serverSeeded) Seed(state, def);
                 EnsureBand();
-                var sent = new List<SeasonStageReport>(state.pendingReports);
-                var res = sent.Count > 0 ? await SeasonApi.Report(def.id, sent, state.band) : await SeasonApi.Status(def.id, state.band);
-                if (IsNetwork(res.error)) { LastServerError = res.error; return false; }
-                if (State != state || state.id != def.id) return false;   // the season changed meanwhile
-                LastServerError = res.error ?? "";
-                if (!string.IsNullOrEmpty(res.error)) { GameLogger.Warning($"[Season] Server: {res.error}"); return false; }
-                foreach (var r in sent) state.pendingReports.Remove(r);
-                if (res.refused != null && res.refused.Count > 0)
-                    GameLogger.Warning($"[Season] Server refused {res.refused.Count} stage(s): {string.Join(", ", res.refused)}");
-
-                // Tiers this save paid before the server kept them: record them there (pays nothing).
-                if (!state.serverSeeded)
-                {
-                    foreach (int tier in state.claimed)
-                        if (!res.claimed.Contains(tier))
-                        {
-                            var rec = await SeasonApi.Claim(def.id, tier, false, record: true);
-                            if (IsNetwork(rec.error)) return false;
-                            if (string.IsNullOrEmpty(rec.error)) res = rec;
-                        }
-                    state.serverSeeded = true;
-                    GameLogger.Info($"[Season] Server now keeps {def.id}: {res.points} points, {res.claimed.Count} tier(s) claimed.");
-                }
-                if (state.pendingReports.Count == 0) Apply(state, res);
-                OnChanged?.Invoke();
-                return true;
+                var outcome = await SyncState(state, def, Now);
+                LastServerError = outcome.error ?? "";
+                if (outcome.ok && State == state) OnChanged?.Invoke();
+                return outcome.ok && State == state;
             }
             finally { _syncing = false; }
         }
 
-        /// <summary>The first sync of a season: report every stage this save already finished (chapter tasks and today's dailies).</summary>
-        static void Seed(SeasonSaveData state, SeasonDefinition def)
+        internal struct SyncOutcome
         {
-            string today = SeasonRules.DayKey(Now);
+            public bool ok;
+            public string error;
+        }
+
+        /// <summary>
+        /// One sync of <paramref name="state"/> with the server (no Unity objects, for tests). The first sync of a season
+        /// seeds the stages this save already finished and records the tiers it already paid; those tiers then stay
+        /// claimed even if the server would not record them (<see cref="SeasonSaveData.paidBeforeServer"/>, #1058).
+        /// </summary>
+        internal static async System.Threading.Tasks.Task<SyncOutcome> SyncState(SeasonSaveData state, SeasonDefinition def, DateTime now)
+        {
+            if (state == null || def == null) return new SyncOutcome { error = SeasonErrors.NoSeason };
+            if (!state.serverSeeded) Seed(state, now);
+            var sent = new List<SeasonStageReport>(state.pendingReports);
+            var res = sent.Count > 0 ? await SeasonApi.Report(def.id, sent, state.band) : await SeasonApi.Status(def.id, state.band);
+            if (IsNetwork(res.error)) return new SyncOutcome { error = res.error };
+            if (state.id != def.id) return new SyncOutcome();   // the season changed meanwhile
+            if (!string.IsNullOrEmpty(res.error))
+            {
+                GameLogger.Warning($"[Season] Server: {res.error}");
+                return new SyncOutcome { error = res.error };
+            }
+            foreach (var r in sent) state.pendingReports.Remove(r);
+            if (res.refused != null && res.refused.Count > 0)
+                GameLogger.Warning($"[Season] Server refused {res.refused.Count} stage(s): {string.Join(", ", res.refused)}");
+
+            // Tiers this save paid before the server kept them: record them there (pays nothing).
+            if (!state.serverSeeded)
+            {
+                foreach (int tier in new List<int>(state.paidBeforeServer ?? new List<int>()))
+                    if (res.claimed == null || !res.claimed.Contains(tier))
+                    {
+                        var rec = await SeasonApi.Claim(def.id, tier, false, record: true);
+                        if (IsNetwork(rec.error)) return new SyncOutcome { error = rec.error };
+                        if (string.IsNullOrEmpty(rec.error)) res = rec;
+                        else if (rec.error != SeasonErrors.Claimed)
+                            GameLogger.Warning($"[Season] Server would not record paid tier {tier} ({rec.error}); it stays claimed here.");
+                    }
+                state.serverSeeded = true;
+                GameLogger.Info($"[Season] Server now keeps {def.id}: {res.points} points, {res.claimed?.Count ?? 0} tier(s) claimed.");
+            }
+            if (state.pendingReports.Count == 0) Apply(state, res);
+            return new SyncOutcome { ok = true };
+        }
+
+        /// <summary>
+        /// The first sync of a season: report every stage this save already finished (chapter tasks and today's dailies)
+        /// and remember the tiers it already paid. Earlier days' dailies were cleared at their day's end, so their points
+        /// never reach the server (accepted: version 1 saves only, and only for the testers who had Season 0 on).
+        /// </summary>
+        internal static void Seed(SeasonSaveData state, DateTime now)
+        {
+            string today = SeasonRules.DayKey(now);
             foreach (var c in state.stagesDone)
             {
                 if (c == null || c.count <= 0) continue;
@@ -383,14 +413,21 @@ namespace MobileIdleBuilder
                 string id = daily ? c.id.Substring(SeasonRules.DailyPrefix.Length) : c.id;
                 state.pendingReports.Add(new SeasonStageReport { task = id, stage = (int)c.count, day = daily ? today : "" });
             }
+            state.paidBeforeServer ??= new List<int>();
+            foreach (int tier in state.claimed)
+                if (!state.paidBeforeServer.Contains(tier)) state.paidBeforeServer.Add(tier);
         }
 
-        static void Apply(SeasonSaveData state, SeasonServerResponse res)
+        /// <summary>Takes the server's band, points and claimed tiers; tiers paid before the server stay claimed.</summary>
+        internal static void Apply(SeasonSaveData state, SeasonServerResponse res)
         {
             if (res.band >= 0) state.band = res.band;   // the server's band wins (fixed on its first call)
             state.points = res.points;
             state.claimed.Clear();
             if (res.claimed != null) state.claimed.AddRange(res.claimed);
+            if (state.paidBeforeServer != null)
+                foreach (int tier in state.paidBeforeServer)
+                    if (!state.claimed.Contains(tier)) state.claimed.Add(tier);
         }
 
         static bool IsNetwork(string error) => error != null && error.StartsWith("network:", StringComparison.Ordinal);
@@ -472,9 +509,11 @@ namespace MobileIdleBuilder
             return n;
         }
 
-        static long Pay(SaveData save, SeasonReward reward, string grantId, bool crystalsPaid)
+        /// <summary>Pays a claimed tier. Crystals the server already put in the ledger (<paramref name="crystalsPaid"/>) are only shown.</summary>
+        internal static long Pay(SaveData save, SeasonReward reward, string grantId, bool crystalsPaid)
         {
             Sfx.PlayInstead(SfxId.DailyReward, SfxId.Crystals);
+            if (reward.entropyMinutes > 0) RewardPricing.Refresh();   // price today's factory, not the last autosave
             if (reward.crystals > 0)
             {
                 if (crystalsPaid) _ = CrystalWallet.RefreshAsync();   // the server put them in the ledger: show them
@@ -486,14 +525,10 @@ namespace MobileIdleBuilder
             return entropy;
         }
 
-        /// <summary>Entropy a reward pays right now: its minutes of full current production (as the login calendar prices it).</summary>
-        public static long EntropyFor(SeasonReward reward, SaveData save)
-        {
-            if (reward == null || reward.entropyMinutes <= 0 || save == null) return 0;
-            long scaled = OfflineCollectionService.ComputeForDuration(save, GameBootstrap.Instance?.gameConfig,
-                PersistentUpgradeService.Instance, reward.entropyMinutes * 60f)?.EntropyEarned ?? 0;
-            return Math.Max(0, scaled);
-        }
+        /// <summary>Entropy a reward pays right now: its minutes of full current production, never less than its flat
+        /// <see cref="SeasonReward.entropy"/> (priced exactly as the login calendar, <see cref="RewardPricing"/>).</summary>
+        public static long EntropyFor(SeasonReward reward, SaveData save) =>
+            reward == null ? 0 : RewardPricing.EntropyFor(reward.entropy, reward.entropyMinutes, save);
 
         // ── Dev console ───────────────────────────────────────────────────────
 

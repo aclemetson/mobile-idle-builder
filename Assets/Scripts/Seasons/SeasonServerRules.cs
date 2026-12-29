@@ -97,7 +97,53 @@ namespace MobileIdleBuilder
             }
             if (def.tasks != null) foreach (var t in def.tasks) CheckTask(t, "task");
             if (def.daily != null) foreach (var t in def.daily) CheckTask(t, "daily");
+            CheckBudget(def, errors);
             return errors;
+        }
+
+        // ── Reward budget (#1058) ─────────────────────────────────────────────
+        // A season file goes live through Publish Season without a build, and the server pays its crystals into the
+        // ledger, where they can't be taken back. These caps stop a typo ("crystals": 15000) before it reaches players.
+        // Season 0 and 1 pay 625 crystals + 190 prestige currency on the free track; the premium row's budget is the
+        // design's per-season cap (tasks/feature-live-events.md). Raise a cap here, in review, to pay more.
+
+        public const int FreeTrackCrystalsMax    = 700;
+        public const int FreeTrackPrestigeMax    = 200;
+        public const int PremiumCrystalsMax      = 1500;
+        public const int PremiumPrestigeMax      = 400;
+        public const int TierCrystalsMax         = 200;
+        public const int TierPrestigeMax         = 60;
+        public const int TierEntropyMinutesMax   = 8 * 60;
+        public const long TierEntropyFloorMax    = 100_000;
+
+        static void CheckBudget(SeasonDefinition def, List<string> errors)
+        {
+            if (def.tiers == null) return;
+            long freeC = 0, freeP = 0, premC = 0, premP = 0;
+            foreach (var t in def.tiers)
+            {
+                if (t == null) continue;
+                CheckReward(t.free, $"tier {t.tier} free", errors);
+                CheckReward(t.premium, $"tier {t.tier} premium", errors);
+                freeC += Math.Max(0, t.free?.crystals ?? 0);
+                freeP += Math.Max(0, t.free?.prestigeCurrency ?? 0);
+                premC += Math.Max(0, t.premium?.crystals ?? 0);
+                premP += Math.Max(0, t.premium?.prestigeCurrency ?? 0);
+            }
+            if (freeC > FreeTrackCrystalsMax) errors.Add($"free track pays {freeC} crystals (cap {FreeTrackCrystalsMax})");
+            if (freeP > FreeTrackPrestigeMax) errors.Add($"free track pays {freeP} prestige currency (cap {FreeTrackPrestigeMax})");
+            if (premC > PremiumCrystalsMax) errors.Add($"premium track pays {premC} crystals (cap {PremiumCrystalsMax})");
+            if (premP > PremiumPrestigeMax) errors.Add($"premium track pays {premP} prestige currency (cap {PremiumPrestigeMax})");
+        }
+
+        static void CheckReward(SeasonReward r, string where, List<string> errors)
+        {
+            if (r == null) return;
+            if (r.crystals < 0 || r.prestigeCurrency < 0 || r.entropyMinutes < 0 || r.entropy < 0) errors.Add($"{where}: negative reward");
+            if (r.crystals > TierCrystalsMax) errors.Add($"{where}: {r.crystals} crystals (cap {TierCrystalsMax} a tier)");
+            if (r.prestigeCurrency > TierPrestigeMax) errors.Add($"{where}: {r.prestigeCurrency} prestige currency (cap {TierPrestigeMax} a tier)");
+            if (r.entropyMinutes > TierEntropyMinutesMax) errors.Add($"{where}: {r.entropyMinutes} entropy minutes (cap {TierEntropyMinutesMax} a tier)");
+            if (r.entropy > TierEntropyFloorMax) errors.Add($"{where}: {r.entropy} flat entropy (cap {TierEntropyFloorMax} a tier)");
         }
 
         public static int ClampBand(int band) => Math.Max(0, Math.Min(BandCount - 1, band));
@@ -196,6 +242,23 @@ namespace MobileIdleBuilder
             if (def.tiers != null) foreach (var x in def.tiers) if (x != null && x.tier == tier) t = x;
             if (t == null || t.free == null || t.free.IsEmpty) { error = SeasonErrors.BadTier; return null; }
             if (def.tierPoints <= 0 || state.points < (long)tier * def.tierPoints) { error = SeasonErrors.NotReached; return null; }
+            if (state.claimed.Contains(tier)) { error = SeasonErrors.Claimed; return null; }
+            state.claimed.Add(tier);
+            return t.free;
+        }
+
+        /// <summary>
+        /// Records a tier a version 1 save paid on the client before the server kept claims: marks it claimed with no
+        /// points check (the server may have heard fewer of the save's stages: past days' dailies are gone) and pays
+        /// nothing. Null with <paramref name="error"/> set when the tier doesn't exist or is already claimed (#1058).
+        /// </summary>
+        public static SeasonReward Record(SeasonDefinition def, SeasonServerState state, int tier, out string error)
+        {
+            error = null;
+            if (def == null || state == null) { error = SeasonErrors.NoSeason; return null; }
+            SeasonTier t = null;
+            if (def.tiers != null) foreach (var x in def.tiers) if (x != null && x.tier == tier) t = x;
+            if (t == null || t.free == null || t.free.IsEmpty) { error = SeasonErrors.BadTier; return null; }
             if (state.claimed.Contains(tier)) { error = SeasonErrors.Claimed; return null; }
             state.claimed.Add(tier);
             return t.free;

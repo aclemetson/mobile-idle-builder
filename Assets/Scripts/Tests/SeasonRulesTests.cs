@@ -15,7 +15,7 @@ namespace MobileIdleBuilder.Tests
             tiers = Enumerable.Range(1, 20).Select(t => new SeasonTier
             {
                 tier = t,
-                free = t == 2 ? new SeasonReward() : new SeasonReward { crystals = 10 * t },
+                free = t == 2 ? new SeasonReward() : new SeasonReward { crystals = 9 + t },   // 379 in all: inside the budget
             }).ToArray(),
             tasks = new[]
             {
