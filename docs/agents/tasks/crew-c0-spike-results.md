@@ -1,7 +1,7 @@
 # Crew C0 spike: walking workers at scale (results)
 
 **Status:** spike done 2026-12-07 on `feat/crew-c0-spike` (Editor numbers). **Device test pending** (owner checklist below).
-**Plan:** `docs/agents/tasks/feature-metallurgy-workers.md` (branch `docs/crew-plan`), phase C0 + the Logistics/Pathing rules.
+**Plan:** `docs/agents/tasks/archive/feature-metallurgy-workers.md` (branch `docs/crew-plan`), phase C0 + the Logistics/Pathing rules.
 **Question:** can ~200 walking workers with grid pathfinding run at 30 fps on a low-end Android phone?
 
 **Answer (Editor + assumed scaling): GO.** The crew simulation is a small slice of the frame. At 200 agents on a 60x60

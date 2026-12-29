@@ -3,8 +3,9 @@
 Issue #642. Launch schedule: l4a (this design, pulled forward to 2026-12-22), l4b (first season, free track only, in
 the closed beta), l4 (premium pass, open beta), g21 (12-week live-ops calendar), g32 (pass price). Status: **design
 agreed 2026-12-22** (owner decisions at the bottom). **Version 1 built 2026-12-22** (owner: build a first version to
-test now): free track, counted and paid on the client, behind `season.enabled`; see "Version 1" below. Phase 2 moves
-points and payouts to the server.
+test now): free track, behind `season.enabled`; see "Version 1" below. **Phase 2 built 2026-12-23**: the server keeps points
+and claims (`SeasonStatus` / `SeasonReport` / `SeasonClaim`), with bands and the results card; see "Server points and
+claims". Next: Season 1 in the closed beta (l4b), then the pass (l4).
 
 ## Goal
 
