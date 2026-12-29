@@ -107,6 +107,13 @@ if ($haveResults) {
     if ([int]$failed -gt 0 -and -not $env:CI) { Start-Process $resultsFile }
     $exitCode = if ([int]$failed -gt 0) { 1 } else { 0 }
 
+    # Zero tests is not a pass: an asmdef change that drops the test assembly from this platform, or
+    # tests that stop being discovered, still leave a valid empty test-run and exit 0 (#939).
+    if ([int]$total -eq 0) {
+        Write-Host "[tests] No tests were discovered for $TestPlatform -- treating as FAILED."
+        $exitCode = 1
+    }
+
     # A results file with zero failures is still NOT a pass if Unity itself failed. The run can
     # abort partway and leave a partial file behind, so the summary above can look clean while
     # whole assemblies never ran. Unity returns non-zero for test failures too, which the failed
