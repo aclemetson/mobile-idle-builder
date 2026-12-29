@@ -107,9 +107,11 @@ if ($haveResults) {
     if ([int]$failed -gt 0 -and -not $env:CI) { Start-Process $resultsFile }
     $exitCode = if ([int]$failed -gt 0) { 1 } else { 0 }
 
-    # Zero tests is not a pass: an asmdef change that drops the test assembly from this platform, or
-    # tests that stop being discovered, still leave a valid empty test-run and exit 0 (#939).
-    if ([int]$total -eq 0) {
+    # Zero Edit Mode tests is not a pass: an asmdef change that drops the test assembly, or tests that
+    # stop being discovered, still leave a valid empty test-run and exit 0 (#939). Play Mode is exempt:
+    # the PlayModeTests assembly is editor-only, so its tests run in the Edit Mode pass and the Play
+    # Mode pass finds none.
+    if ([int]$total -eq 0 -and $TestPlatform -eq 'editmode') {
         Write-Host "[tests] No tests were discovered for $TestPlatform -- treating as FAILED."
         $exitCode = 1
     }
