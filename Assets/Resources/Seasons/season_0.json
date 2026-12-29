@@ -22,7 +22,7 @@
       "tier": 2,
       "free": {
         "crystals": 0,
-        "entropyMinutes": 30,
+        "entropyMinutes": 30, "entropy": 500,
         "prestigeCurrency": 0
       },
       "premium": {
@@ -61,7 +61,7 @@
       "tier": 5,
       "free": {
         "crystals": 0,
-        "entropyMinutes": 60,
+        "entropyMinutes": 60, "entropy": 1000,
         "prestigeCurrency": 0
       },
       "premium": {
@@ -100,7 +100,7 @@
       "tier": 8,
       "free": {
         "crystals": 0,
-        "entropyMinutes": 120,
+        "entropyMinutes": 120, "entropy": 2000,
         "prestigeCurrency": 0
       },
       "premium": {
@@ -139,7 +139,7 @@
       "tier": 11,
       "free": {
         "crystals": 0,
-        "entropyMinutes": 120,
+        "entropyMinutes": 120, "entropy": 2000,
         "prestigeCurrency": 0
       },
       "premium": {
@@ -178,7 +178,7 @@
       "tier": 14,
       "free": {
         "crystals": 0,
-        "entropyMinutes": 180,
+        "entropyMinutes": 180, "entropy": 3000,
         "prestigeCurrency": 0
       },
       "premium": {
@@ -217,7 +217,7 @@
       "tier": 17,
       "free": {
         "crystals": 0,
-        "entropyMinutes": 240,
+        "entropyMinutes": 240, "entropy": 4000,
         "prestigeCurrency": 0
       },
       "premium": {
@@ -256,7 +256,7 @@
       "tier": 20,
       "free": {
         "crystals": 150,
-        "entropyMinutes": 480,
+        "entropyMinutes": 480, "entropy": 8000,
         "prestigeCurrency": 50
       },
       "premium": {

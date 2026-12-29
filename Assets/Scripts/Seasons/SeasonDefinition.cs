@@ -43,9 +43,11 @@ namespace MobileIdleBuilder
         public int crystals;
         /// <summary>Entropy worth this many minutes of the player's full current production (as the login calendar).</summary>
         public int entropyMinutes;
+        /// <summary>The least entropy the reward pays (a fresh run or the crew world has no production to price; #1047).</summary>
+        public long entropy;
         public int prestigeCurrency;
 
-        public bool IsEmpty => crystals <= 0 && entropyMinutes <= 0 && prestigeCurrency <= 0;
+        public bool IsEmpty => crystals <= 0 && entropyMinutes <= 0 && entropy <= 0 && prestigeCurrency <= 0;
     }
 
     /// <summary>
@@ -104,6 +106,9 @@ namespace MobileIdleBuilder
         public List<SeasonStageReport> pendingReports = new();
         /// <summary>Phase 2: the stages and claims this save had before the server kept them were sent once.</summary>
         public bool serverSeeded;
+        /// <summary>Tiers this save paid before the server kept claims. They stay claimed whatever the server's list says,
+        /// so a tier the server would not record (its points came out lower) is never paid twice (#1058).</summary>
+        public List<int> paidBeforeServer = new();
         /// <summary>The progress band this season (-1 = not fixed yet); the server keeps the first one it is given.</summary>
         public int band = -1;
         /// <summary>The results card for this season was shown (at the first login after it ended).</summary>

@@ -78,6 +78,7 @@ namespace MobileIdleBuilder
                 state.endReported = false;
                 state.pendingReports?.Clear();
                 state.serverSeeded = false;
+                state.paidBeforeServer?.Clear();
                 state.band = -1;
                 state.resultsShown = false;
             }

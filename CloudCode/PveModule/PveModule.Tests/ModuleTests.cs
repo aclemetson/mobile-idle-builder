@@ -309,4 +309,20 @@ public class ModuleTests
             Assert.Matches("^[A-Za-z0-9_-]{1,40}$", def.id);
         }
     }
+
+    /// <summary>The server records a tier a version 1 save paid with no points check, and the budget refuses a typo (#1058).</summary>
+    [Fact]
+    public void Seasons_RecordSkipsThePointsCheck_AndTheBudgetRefusesATypo()
+    {
+        var def = Seasons.Embedded("season_0");
+        var state = new SeasonServerState { id = def.id, points = 0 };
+        Assert.NotNull(SeasonServerRules.Record(def, state, 2, out var error));
+        Assert.Null(error);
+        Assert.Contains(2, state.claimed);
+        Assert.Null(SeasonServerRules.Record(def, state, 2, out error));
+        Assert.Equal(SeasonErrors.Claimed, error);
+
+        def.tiers[0].free.crystals = 15000;
+        Assert.Contains(SeasonServerRules.Validate(def), e => e.Contains("crystals"));
+    }
 }

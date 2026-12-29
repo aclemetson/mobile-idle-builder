@@ -146,7 +146,7 @@ namespace MobileIdleBuilder
             var reward  = rewards[idx];
 
             // Refresh the idle snapshot from the live world first, so the entropy is priced on today's factory.
-            SaveManager.Instance.SaveLocal();
+            RewardPricing.Refresh();
             long entropy = EntropyFor(reward, save);
             LastClaimedEntropy = entropy;
             GrantReward(save, reward.crystals, entropy, reward.prestigeCurrency, idx);
@@ -171,18 +171,11 @@ namespace MobileIdleBuilder
         /// production (the idle snapshot, as Time Warp prices it), never less than the flat
         /// <see cref="DailyRewardEntry.entropy"/>. A flat 500 meant nothing once a factory earns millions (2026-11-24).
         /// </summary>
-        public static long EntropyFor(DailyRewardEntry reward, SaveData save)
-        {
-            if (reward == null) return 0;
-            long scaled = 0;
-            if (reward.entropyMinutes > 0 && save != null)
-                scaled = OfflineCollectionService.ComputeForDuration(save, GameBootstrap.Instance?.gameConfig,
-                    PersistentUpgradeService.Instance, reward.entropyMinutes * 60f)?.EntropyEarned ?? 0;
-            return ScaledEntropy(reward.entropy, scaled);
-        }
+        public static long EntropyFor(DailyRewardEntry reward, SaveData save) =>
+            reward == null ? 0 : RewardPricing.EntropyFor(reward.entropy, reward.entropyMinutes, save);
 
         /// <summary>The larger of the flat floor and the production-scaled amount (pure, for tests).</summary>
-        internal static long ScaledEntropy(long floor, long scaled) => Math.Max(Math.Max(floor, scaled), 0);
+        internal static long ScaledEntropy(long floor, long scaled) => RewardPricing.ScaledEntropy(floor, scaled);
 
         // loginIndex: the calendar position paid, which seeds the server's own position once (economy.enabled).
         void GrantReward(SaveData save, int crystals, long entropy, int prestigeCurrency, int loginIndex)

@@ -118,7 +118,9 @@ namespace MobileIdleBuilder.PveModule
                 s =>
                 {
                     s ??= new SeasonServerState { id = def.id };
-                    reward = SeasonServerRules.Claim(def, s, now, tier, out claimError);
+                    reward = record
+                        ? SeasonServerRules.Record(def, s, tier, out claimError)   // paid by the client already: no points check
+                        : SeasonServerRules.Claim(def, s, now, tier, out claimError);
                     return reward != null ? s : null;
                 },
                 (s, lk) => store.SetProtected(ctx.PlayerId, StateKey(def.id), s, lk));
