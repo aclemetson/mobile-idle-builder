@@ -7,4 +7,6 @@
   (engineering.enabled, for one).
   HTML comments like this one are stripped. See scripts/whats_new.py.
 -->
-- Easier to read: recipe cards and the grey hints and captions across the game are brighter.
+- See it before you build it: placing a building shows its own see-through model, and belts show their whole route before you confirm.
+- The Lepton Field is now called the Electron Field, since electrons are what it makes.
+- A quicker start: the first two research projects finish in seconds, and the Builder opens on the tab you need.
