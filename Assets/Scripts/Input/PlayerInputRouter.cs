@@ -21,7 +21,7 @@ namespace MobileIdleBuilder
     /// field (<see cref="BuildingPlacementController.BeginFieldMove"/>, #542), except during the tutorial.
     ///
     /// Scene setup: attach to any GameObject, wire placementController, buildingInspector and
-    /// gridRenderer. CharacterMover is no longer needed.
+    /// gridRenderer.
     /// </summary>
     [DefaultExecutionOrder(-10)]
     public class PlayerInputRouter : MonoBehaviour

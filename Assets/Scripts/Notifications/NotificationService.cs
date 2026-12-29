@@ -29,7 +29,7 @@ namespace MobileIdleBuilder
         /// </summary>
         public const string AndroidSmallIcon = "icon_small";
 
-        /// <summary>Seconds after the game is playable (loaded, tutorial over) before the opt-in card shows.</summary>
+        /// <summary>Seconds after the game is playable (loaded, and past <see cref="NotificationAskPolicy.AskAfterStep"/> in the tutorial) before the opt-in card shows.</summary>
         const float PromptDelaySeconds = 8f;
         const float PromptPollSeconds  = 2f;
 

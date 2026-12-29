@@ -23,7 +23,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The crew research goods hauled to the lab (C5b; docs/agents/tasks/crew-c5b-research-goods.md), as pure rules over the same
+    /// The crew research goods hauled to the lab (C5b; docs/agents/tasks/archive/crew-c5b-research-goods.md), as pure rules over the same
     /// delivery progress the Physics research packs use (<see cref="ResearchDeliveries"/>). The lab asks for the goods of every crew
     /// research that is <b>available</b> (prerequisites met, not owned, not running) and whose deliveries are not all in. It mirrors
     /// <c>EngSim.DeliverGoods</c> and the <c>PrioLab</c> need of its job board.

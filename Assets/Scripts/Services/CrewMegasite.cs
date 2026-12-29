@@ -26,7 +26,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The crew world's Dyson Sphere rules (C11d; docs/agents/tasks/crew-c11d-megastructure-site.md) as plain static functions, no Unity,
+    /// The crew world's Dyson Sphere rules (C11d; docs/agents/tasks/archive/crew-c11d-megastructure-site.md) as plain static functions, no Unity,
     /// unit-tested. They mirror the crew sim's <c>EngSim</c> (<c>SphereNeed</c>, <c>OutLimit</c>, <c>StageReady</c>, <c>MegaSite</c>):
     /// <list type="bullet">
     /// <item><b>Needs.</b> The site wants the <i>current</i> stage's parts, less what it holds (<see cref="Remaining"/>) and what is on the way

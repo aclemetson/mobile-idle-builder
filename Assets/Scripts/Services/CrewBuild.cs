@@ -12,7 +12,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The crew world's construction rules (C6b; docs/agents/tasks/crew-c6b-construction.md) as plain static functions, no Unity: when a
+    /// The crew world's construction rules (C6b; docs/agents/tasks/archive/crew-c6b-construction.md) as plain static functions, no Unity: when a
     /// placement is a site, which site a builder walks to, how much work it removes and when the building is done. Mirrors EngSim's
     /// <c>BuilderJob</c> and the builder branch of <c>Arrive</c>. <see cref="CrewHauler"/> drives the builders with these on the main thread.
     /// </summary>

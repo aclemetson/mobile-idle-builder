@@ -54,7 +54,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The crew world's power rules (C6a; docs/agents/tasks/crew-c6a-power.md), pure, no Unity, unit-tested. They mirror
+    /// The crew world's power rules (C6a; docs/agents/tasks/archive/crew-c6a-power.md), pure, no Unity, unit-tested. They mirror
     /// <c>EngSim.Power</c> and <c>EngSim.Produce</c> (the numbers the crew sim tuned), but per network instead of one shared pool:
     /// <list type="bullet">
     /// <item><b>Supply.</b> A plant makes <c>crew_ev_per_operator</c> x the work units of its arrived, non-striking operators, and only while it holds coal.</item>

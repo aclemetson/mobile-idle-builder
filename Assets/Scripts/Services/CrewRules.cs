@@ -161,7 +161,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The crew's rules as plain static functions, no Unity, fully unit-tested (C2c; docs/agents/tasks/crew-c2c-workers-payroll.md).
+    /// The crew's rules as plain static functions, no Unity, fully unit-tested (C2c; docs/agents/tasks/archive/crew-c2c-workers-payroll.md).
     /// <see cref="CrewService"/> wraps them with the wallet, the buildings and the save. The roster is
     /// <c>CurrentRunData.crew</c>. Behaviour mirrors <c>EngSim</c> where it fits, with the C2 choices: a cash hire gate and
     /// a free-bed base.

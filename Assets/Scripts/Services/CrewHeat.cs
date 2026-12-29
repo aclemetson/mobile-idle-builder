@@ -3,7 +3,7 @@ using System;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// The crew world's heat rules (C7; docs/agents/tasks/crew-c7-heat.md), pure and unit-tested. Metal leaves the Blast Furnace hot and the
+    /// The crew world's heat rules (C7; docs/agents/tasks/archive/crew-c7-heat.md), pure and unit-tested. Metal leaves the Blast Furnace hot and the
     /// Rolling Mill only works it while it is hot. Heat lives <b>only on a transporter's load</b>: a hot item picked up at a furnace starts
     /// with <c>crew_heat_seconds</c> of heat, which counts down while it is carried; one picked up at a pile or the dock is cold. Items in a
     /// furnace's output, and in a hot-input building's input, stay hot (nothing tracks them). A hot-input building refuses a cold load of a hot item.
