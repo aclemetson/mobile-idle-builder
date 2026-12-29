@@ -49,8 +49,11 @@ on:
         default: qa
 
 # One iOS build per release branch; a burst of merges collapses to the latest.
+# A PR closed WITHOUT merging still starts a run (every job then skips), and workflow-level concurrency applies
+# before any job `if:`: in the shared group it would cancel the real build of the last merge, silently (#939).
+# Such a run gets a group of its own instead.
 concurrency:
-  group: release-ios-${{ github.base_ref || github.ref_name }}
+  group: release-ios-${{ github.base_ref || github.ref_name }}${{ (github.event_name == 'pull_request' && github.event.pull_request.merged != true) && format('-unmerged-{0}', github.event.pull_request.number) || '' }}
   cancel-in-progress: true
 
 permissions:

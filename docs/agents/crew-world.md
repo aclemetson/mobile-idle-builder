@@ -1,8 +1,8 @@
 # Crew world (Engineering)
 
-One page for anyone working on the crew world: where everything is, what the rules are, and what is still a placeholder. The code is the truth; the old task briefs (`tasks/crew-c*.md`) are history and drift. Numbers here come from `game_data.json` (`game_config.crew_*`, `crew_roles`, buildings, recipes) and the code named in each row.
+One page for anyone working on the crew world: where everything is, what the rules are, and what is still a placeholder. The code is the truth; the old task briefs (`tasks/archive/crew-c*.md`, plus `tasks/crew-c0-spike-results.md`) are history and drift. Numbers here come from `game_data.json` (`game_config.crew_*`, `crew_roles`, buildings, recipes) and the code named in each row.
 
-> Verified against: `integration/engineering` at `71b7d8b3` plus C10b (opening, offline lifetime), 2026-12-09. The constants table is generated from `Assets/Data/game_data.json` (see its section).
+> Verified against: `integration/engineering` at `71b7d8b3` plus C10b (opening, offline lifetime), 2026-12-09. Task brief paths: release/0.8, 2026-12-29 (audit #1060/#1057 fixes). The constants table is generated from `Assets/Data/game_data.json` (see its section).
 
 The crew world is `world_engineering`, one site (`site_foundry`), from ore to the Dyson Sphere. Metallurgy no longer exists as a world (C2a). It runs on **money ($), not entropy**, with **workers instead of belts** and **no Maxwell's Demon** (`WorldRules.DemonOn` is false for it). `WorldGate.IsCrewWorld(id)` is the branch test; `engineering.enabled` (feature flag, off on devices until launch, always on in the Editor) hides the world.
 

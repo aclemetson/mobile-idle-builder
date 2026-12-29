@@ -107,6 +107,15 @@ if ($haveResults) {
     if ([int]$failed -gt 0 -and -not $env:CI) { Start-Process $resultsFile }
     $exitCode = if ([int]$failed -gt 0) { 1 } else { 0 }
 
+    # Zero Edit Mode tests is not a pass: an asmdef change that drops the test assembly, or tests that
+    # stop being discovered, still leave a valid empty test-run and exit 0 (#939). Play Mode is exempt:
+    # the PlayModeTests assembly is editor-only, so its tests run in the Edit Mode pass and the Play
+    # Mode pass finds none.
+    if ([int]$total -eq 0 -and $TestPlatform -eq 'editmode') {
+        Write-Host "[tests] No tests were discovered for $TestPlatform -- treating as FAILED."
+        $exitCode = 1
+    }
+
     # A results file with zero failures is still NOT a pass if Unity itself failed. The run can
     # abort partway and leave a partial file behind, so the summary above can look clean while
     # whole assemblies never ran. Unity returns non-zero for test failures too, which the failed

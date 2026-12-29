@@ -88,7 +88,7 @@ This puts `lime_cycle` + `acids_and_bases` on the path to Biology. Rerun `script
 ## Look and text
 
 - Belt visuals: ionic ones (quicklime, slaked lime, the calcium salts, sodium sulfate, saltpeter, sal ammoniac) as ionic contact clusters, like halite/sylvite/limestone (`visual-design.md`, bond order 0); HCl as a small molecule from PubChem through `scripts/belt_items/build_molecules.py` / `molecules_extra.json`. Icons: MobileIdleBuilder > Generate Molecule Icons.
-- Spanish alongside English for every item name, codex entry, research card, dialogue and the stage description (`feature-localization.md`; apply only the keys you translated, then diff `es.json`).
+- Spanish alongside English for every item name, codex entry, research card, dialogue and the stage description (`archive/feature-localization.md`; apply only the keys you translated, then diff `es.json`).
 
 ## Verification
 

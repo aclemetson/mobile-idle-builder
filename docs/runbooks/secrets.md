@@ -29,7 +29,7 @@ without touching shipped builds.
 
 | Secret | What it is | Read by | Blast radius if leaked | Rotates |
 |---|---|---|---|---|
-| `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of `ci-project` (project roles **Remote Config Admin** and **Cloud Save Editor**, the second for `publish-season`) | `release-internal` (upload job), `release-qa` (upload job), `release-ios` (release job), `publish-gamedata`, `publish-season`, `gamedata-drift`, `dev-broadcast`, `dev-wipe`, `prod-publish-version`, `ugs-key-check` | **High**: edit Remote Config in **every** environment, production included (maintenance mode, kill-switches, game data overrides). Remote Config has no environment roles, so this can't be narrowed. Only GitHub-hosted jobs get it | Yes: procedure A |
+| `UGS_PROJECT_SERVICE_KEY_ID` / `UGS_PROJECT_SERVICE_KEY_SECRET` | key of `ci-project` (project roles **Remote Config Admin** and **Cloud Save Editor**, the second for `publish-season`) | `release-internal` (upload job), `release-qa` (upload job), `release-ios` (release job), `publish-gamedata`, `publish-season`, `gamedata-drift`, `dev-broadcast`, `dev-wipe`, `prod-publish-version`, `ugs-key-check` | **High**: edit Remote Config in **every** environment, production included (maintenance mode, kill-switches, game data overrides). Remote Config has no environment roles, so this can't be narrowed. Also writes Cloud Save in every environment (Publish Season's `season_<id>` items). Only GitHub-hosted jobs get it | Yes: procedure A |
 | `UGS_DEV_SERVICE_KEY_ID` / `UGS_DEV_SERVICE_KEY_SECRET` | key of `ci-development` (environment role **Cloud Code Editor** on development; project role **Unity Environment Viewer**, read-only, because `ugs deploy` lists environments) | `release-internal` (cloud-code job), `ugs-key-check` | **Low**: change the development PvE module (internal testers). Refused in production | Yes: procedure A |
 | `UGS_SYMBOLS_SERVICE_KEY_ID` / `UGS_SYMBOLS_SERVICE_KEY_SECRET` | key of `ci-symbols` (project role **Observability Symbols Uploader** only) | `release-internal`, `prod-release`, `release-qa` (build jobs, **self-hosted runner**), `ugs-key-check` | **Low**: upload junk debug symbols | Yes: procedure A |
 | `UGS_CCD_SERVICE_KEY_ID` / `UGS_CCD_SERVICE_KEY_SECRET` | key of `ci-ccd` (**organization** role Cloud Content Delivery API Public Editor) | `publish-gamedata`, `ugs-key-check` | **High**: write the game data buckets in **every** environment, production included | Yes: procedure A |
@@ -172,16 +172,18 @@ to make a job pass without writing it here first.
 
 | Account | Project roles | Environment roles | GitHub secrets |
 |---|---|---|---|
-| `ci-project` | Remote Config Admin | none (Remote Config has none) | `UGS_PROJECT_SERVICE_KEY_ID` / `_SECRET` |
+| `ci-project` | Remote Config Admin; Cloud Save Editor (Publish Season writes the custom item `season_<id>` in every environment, production included) | none (Remote Config has none) | `UGS_PROJECT_SERVICE_KEY_ID` / `_SECRET` |
 | `ci-development` | Unity Environment Viewer | development: Cloud Code Editor | `UGS_DEV_SERVICE_KEY_ID` / `_SECRET` |
 | `ci-symbols` | LiveOps > Observability Symbols Uploader | none | `UGS_SYMBOLS_SERVICE_KEY_ID` / `_SECRET` |
 | `ci-qa` | none | qa: Cloud Code Editor | `UGS_QA_SERVICE_KEY_ID` / `_SECRET` |
 | `ci-ccd` (#530, 2026-12-06) | Unity Environments Viewer; **organization** role Cloud Content Delivery API Public Editor (CCD has no project or environment roles) | none | `UGS_CCD_SERVICE_KEY_ID` / `_SECRET` (set 2026-12-13; Publish Game Data uploads packs, #766); local copy `secrets/ci-ccd.env` (`UGS_CLI_SERVICE_KEY_ID` / `UGS_CLI_SERVICE_SECRET_KEY`). In UGS Key Check, the rotation script and the reminder (every 90 days) |
 
-None of them has Unity Environments Admin, Authentication, Cloud Save, Economy or Leaderboards, and only `ci-ccd` has an organization role (it can write CCD buckets in every environment, production included: game data packs).
+None of them has Unity Environments Admin, Authentication, Economy or Leaderboards. Only `ci-project` has Cloud Save
+(Editor, for Publish Season, which writes `season_<id>` in development, qa and production). Only `ci-ccd` has an
+organization role (it can write CCD buckets in every environment, production included: game data packs).
 A `ci-production` account (production environment roles only) gets created when CI first needs production Cloud
-Code, Cloud Save or Leaderboards (for example the #529 league report); its key lives only in the `production`
-GitHub environment as `UGS_PROD_SERVICE_KEY_ID` / `_SECRET`.
+Code or Leaderboards, or production Cloud Save beyond the season items (for example the #529 league report); its key
+lives only in the `production` GitHub environment as `UGS_PROD_SERVICE_KEY_ID` / `_SECRET`.
 
 **Why it is not fully automatic.** Unity has no public API for creating, listing or revoking service account keys
 (checked 2026-12-05: the admin API docs only create keys in the dashboard, as an Organization Owner or Manager). A
