@@ -5,5 +5,5 @@
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
 -->
-- The tutorial is shorter: 3 reading-only steps are gone. On a fresh install (or after /wipe), play to the first hydrogen and tell us anything that still feels like reading instead of doing.
-- The "Stay in the loop?" notification card now comes right after your first hydrogen loop (about 10 minutes in), not at the end of the tutorial. Check it shows once and doesn't get in the way.
+- Place a building or belt: you now see the building's own see-through model and the belt route before you confirm.
+- Fresh install (or /wipe): play about 5 minutes. No Game Updated card at the start, the Builder opens on the tab the tutorial asks for, and the notification card comes right after the first automatic loop.
