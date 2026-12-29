@@ -15,10 +15,13 @@ namespace MobileIdleBuilder
         /// True only when <paramref name="remoteUpdatedUtc"/> is a valid UTC datetime AND it is newer
         /// than <paramref name="lastSeenUtc"/> (or the player has never acknowledged any stamp).
         /// Any blank/unparseable input fails closed (returns false) and never throws — a fetch failure
-        /// or a fresh install stays silent.
+        /// stays silent. A <paramref name="newPlayer"/> (first run not finished) never sees it: they have no
+        /// old numbers to compare with, and the card covered the Architect's first line (g10 playtest).
         /// </summary>
-        public static bool ShouldShow(string remoteUpdatedUtc, string lastSeenUtc)
+        public static bool ShouldShow(string remoteUpdatedUtc, string lastSeenUtc, bool newPlayer = false)
         {
+            if (newPlayer)
+                return false; // nothing changed for someone who has never played the old values
             if (!TryParseUtc(remoteUpdatedUtc, out var remote))
                 return false; // no valid published stamp => nothing to announce
 

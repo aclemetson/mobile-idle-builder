@@ -63,6 +63,18 @@ namespace MobileIdleBuilder
             return null;
         }
 
+        /// <summary>
+        /// The tab whose page holds the element named <paramref name="buttonName"/> (a tutorial's Place button),
+        /// or null when no page does or the name is blank.
+        /// </summary>
+        public static string TabHolding(IReadOnlyDictionary<string, VisualElement> pages, string buttonName)
+        {
+            if (pages == null || string.IsNullOrEmpty(buttonName)) return null;
+            foreach (var kv in pages)
+                if (kv.Value != null && kv.Value.Q(buttonName) != null) return kv.Key;
+            return null;
+        }
+
         /// <summary>The tab to show: the remembered one if it has cards, else the first tab that has any.</summary>
         public static string PickTab(string remembered, ICollection<string> tabsWithCards) =>
             MenuTabs.PickTab(remembered, tabsWithCards, Tabs);

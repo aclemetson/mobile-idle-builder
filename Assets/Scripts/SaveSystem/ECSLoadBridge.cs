@@ -700,6 +700,8 @@ namespace MobileIdleBuilder
             { "intro_sfc",                       "place_sfc" },
             { "intro_atom_gen",                  "place_atom_generator" },
             { "post_tutorial_intro",             "buy_atomic_assembly" },
+            // g10 playtest (2026-12-28): power comes on by itself, so the step had nothing to do.
+            { "link_generator",                  "route_quarks_to_sfc" },
         };
 
         /// <summary>

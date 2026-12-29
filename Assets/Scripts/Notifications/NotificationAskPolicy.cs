@@ -7,7 +7,7 @@ namespace MobileIdleBuilder
     /// When to show the notification opt-in card ("Stay in the loop?"). Pure logic over
     /// <see cref="SettingsData"/> so it can be unit tested.
     ///
-    /// - Never asked: ask at the next startup, once the hydrogen loop runs (g10: about 10 minutes into a first
+    /// - Never asked: ask at the next startup, once the first automated loop runs (g10: about 5 minutes into a first
     ///   session, so a player who stops there can still be reminded to come back), or once the tutorial is over.
     /// - Answered either way: ask again on the first startup after <see cref="ReaskInterval"/> (30 days).
     /// - "Don't ask again" ticked: never ask again (the Settings toggle still works).
@@ -36,7 +36,7 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>The tutorial step the card may show after: the first factory loop is running by then.</summary>
-        public const string AskAfterStep = "hydrogen_loop_complete";
+        public const string AskAfterStep = "nucleon_loop_complete";
 
         /// <summary>
         /// Whether the tutorial is far enough along for the card: it is over, or the current step comes after

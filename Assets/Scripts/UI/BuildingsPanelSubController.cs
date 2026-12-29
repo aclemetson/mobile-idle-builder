@@ -66,6 +66,13 @@ namespace MobileIdleBuilder
         public void Open()
         {
             BuildList();
+            // A tutorial step sending the player to a building: open on that card's tab, not the remembered one.
+            string tutorialTab = BuilderMenu.TabHolding(_pages, _hud != null ? _hud.TutorialPulseButtonId() : null);
+            if (tutorialTab != null && tutorialTab != _tab)
+            {
+                _tab = tutorialTab;
+                BuilderMenu.ShowTab(_tabs, _pages, _tab);
+            }
             HUDController.SetElementVisible(_panel, true);
         }
 
