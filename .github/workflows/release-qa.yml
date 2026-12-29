@@ -74,6 +74,8 @@ jobs:
           # The store code Play sees: committed x 10 + variant (1 = QA), see StoreVersion.cs.
           if ($content -match 'AndroidBundleVersionCode:\s*(\d+)') {
             echo "code=$([int]$Matches[1] * 10 + 1)" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Error "Could not parse AndroidBundleVersionCode from ProjectSettings.asset"; exit 1
           }
 
       - name: Write keystore
