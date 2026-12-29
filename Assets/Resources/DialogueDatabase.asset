@@ -79,8 +79,6 @@ MonoBehaviour:
     dialogue: {fileID: 11400000, guid: e4a40939b3f9df4438fd568bc1a239b1, type: 2}
   - id: place_generator_context
     dialogue: {fileID: 11400000, guid: ea9f70166d59cdb41a727a3d7011a8f0, type: 2}
-  - id: link_generator_context
-    dialogue: {fileID: 11400000, guid: d15886738612d6e448d37625fb8b8023, type: 2}
   - id: place_quark_harvester_context
     dialogue: {fileID: 11400000, guid: a4d074a0ff7fd374282d2b5741853fac, type: 2}
   - id: route_quarks_context

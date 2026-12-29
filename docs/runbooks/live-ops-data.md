@@ -93,7 +93,46 @@ the number should go back, add it to `live-ops/drift_allow.json` with a reason.
 | Published, but a phone shows old numbers | Another build, offline, or a pack that failed its check | Compare the build with the pack's `baseRef`. The game keeps the last good pack or its built-in numbers |
 | Only some players changed | They have not restarted, or run another build | Wait, or publish a pack for that build too |
 
-## Weekly review
+## Weekly review (#768)
 
-Not built yet (#768). It will compare the week's telemetry with the pacing plan and suggest changes for the owner to
-approve. Until then, use `docs/analytics/pacing.sql` with `python scripts/pacing_report.py`.
+Every Monday at 04:00 UTC the site works out a review per environment from our own telemetry store and shows it on
+**admin.clemteksoftworks.com/admin/review** (the Pacing tab). It compares real runs with the plan
+(`scripts/prestige_plan_runs.json` at the build's release tag) and lists findings. A finding needs 3 players or more.
+
+| Finding | Flag | A number to change? |
+|---|---|---|
+| Run length per run number | over 1.5x the plan's active hours (under 0.5x is a note) | No: the gaps show where the time goes |
+| Research gap (play time since the research before) | over 60 min | Yes, when saving up or the research itself is most of the gap: its price or duration, cut by at most 25% |
+| Wall (reaching it to prestiging) | over 90 min | No: walls lift in the prestige shop, which packs don't change |
+| A building hardly anyone places after its research | under 10% | No |
+| Main tutorial | the step that loses the most players | No |
+
+`research_started.affordable_sec` splits a gap: waiting for money, able to pay but not started, and researching. If
+players could pay long before they started, the price isn't the problem and no number is suggested.
+
+**To act on it:**
+
+1. Read the findings and the charts. Untick numbers you don't want. **Run now** redoes the review over 7, 14 or 28
+   days, for example after a quiet week. **Dismiss** keeps it on record with a reason.
+2. Pick the branch for the PR, write the update card and press **Approve**. The site starts **Apply Pacing Review**
+   (`apply-pacing-review.yml`, on the branch you picked). It:
+   - cuts `review/<environment>-<week>-<run>` from that branch,
+   - builds the pack against the release tag of the build most players run (`scripts/pacing_review.py apply`),
+     keeping the numbers of the newest earlier pack for that build,
+   - writes the same numbers into the branch's `game_data.json`, raises `live-ops/gamedata.json`'s version and sets
+     the card,
+   - checks it like Publish Game Data, adds the prestige plan before and after to the PR,
+   - opens a **draft PR** and starts **Publish Game Data to qa** from the review branch (approve it in GitHub).
+3. Check on a QA build ("Check on a phone" above). Then publish to production from the same branch (step 4 of the
+   Publish table).
+4. Before merging the PR, run **MobileIdleBuilder > Import Game Data** in Unity and push the assets to the review
+   branch. That push also starts the PR checks: a PR a workflow opens doesn't start them itself.
+
+The review branch is cut from the integration branch, not from the release tag: the pack is still built against the
+tag's data (`--base`), and the PR then changes only the tuned lines.
+
+If Approve says the workflow wasn't found, `apply-pacing-review.yml` isn't on `main` yet (GitHub starts a manual
+workflow only once it is). Without a release tag for the build players run (a dev build), the page shows the review but
+can't make a pack.
+
+The older manual route still works for UGS data: `docs/analytics/pacing.sql` with `python scripts/pacing_report.py`.

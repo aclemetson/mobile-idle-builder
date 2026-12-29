@@ -295,7 +295,7 @@ namespace MobileIdleBuilder
             }
 
             // Wait until the game is playable: loaded, the first factory loop running (a new player is asked
-            // about 10 minutes in, g10) or the tutorial over, and nothing else on screen.
+            // about 5 minutes in, g10) or the tutorial over, and nothing else on screen.
             var save = SaveManager.Instance?.Current;
             bool ready = save?.tutorial != null && TutorialAllowsAsk(save.tutorial)
                          && ECSLoadBridge.Instance != null && ECSLoadBridge.Instance.IsLoaded;

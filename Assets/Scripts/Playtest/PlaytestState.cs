@@ -211,7 +211,7 @@ namespace MobileIdleBuilder.Playtest
             if (steps != null && ts.CurrentStepIndex >= 0 && ts.CurrentStepIndex < steps.Length)
             {
                 t.stepId   = steps[ts.CurrentStepIndex].id;
-                t.hintText = steps[ts.CurrentStepIndex].hintText;
+                t.hintText = DialogueTokens.Resolve(Loc.Data(steps[ts.CurrentStepIndex].hintText));   // as the banner shows it
             }
             return t;
         }
