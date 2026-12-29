@@ -6,7 +6,7 @@
 
 Both use the same OS permission and the same Settings toggle.
 
-> Verified against: `feat/surge-notification-exact-alarms`, 2026-11-21.
+> Verified against: `feat/surge-notification-exact-alarms`, 2026-11-21; release/0.8, 2026-12-29 (audit #1060/#1057 fixes: ask timing, season kinds in the priority order).
 
 ## Files
 
@@ -53,7 +53,7 @@ The rules live in `NotificationPlanner` and are covered by the tests:
 - Anything less than 60 s away is skipped.
 - Quiet hours run from 22:00 to 08:00 device local time; anything that would land in them moves to 08:00.
 - Production alerts within 15 min of each other merge into one `ProductionCombined` ("Your foundry needs you"), fired at the latest time.
-- At most 3 notifications land in any 24 h, kept in priority order: storage > combined > research > craft > Cyclotron > boost > rewards expiring > daily > surge > comeback.
+- At most 3 notifications land in any 24 h, kept in priority order: storage > combined > research > craft > Cyclotron > boost > rewards expiring = season last day > daily = season reward = season start > surge > comeback (`NotificationPlanner.Priority`).
 - The surge reminder has a 2 h floor so a 15 min cooldown does not ping everyone who closes the app right after a surge. It cannot know whether an ad will be loaded.
 
 **Clocks:** the delays are measured against `GameClock.UtcNow` (the timers' own clock), and the fire time is
@@ -117,7 +117,7 @@ Ids are stable per kind (`1000 + kind`). Android sends with an explicit id, iOS 
     instead, which still fires (OS-chosen time). Saver turned on later still holds the windowed alarms.
   - "Reschedule on Device Restart" is on, which adds `RECEIVE_BOOT_COMPLETED`.
 - **iOS:**
-  - "Request Authorization on App Launch" is OFF (the package default is on): we ask ourselves, after the tutorial.
+  - "Request Authorization on App Launch" is OFF (the package default is on): we ask ourselves, once the first factory loop runs (current step past `nucleon_loop_complete`, `NotificationAskPolicy.AskAfterStep`) or the tutorial is over.
   - Badge 1 per notification, cleared on open.
   - Local notifications need no Push capability or entitlement.
 
@@ -141,7 +141,7 @@ Ids are stable per kind (`1000 + kind`). Android sends with an explicit id, iOS 
 
   TestFlight and App Store builds use production APNs, so the dashboard's Apple key must have Sandbox = false. Xcode debug installs will not receive campaigns.
 
-  **Required:** Project Settings > Mobile Notifications > iOS > "Enable Push Notifications" (`UnityAddRemoteNotificationCapability` in `ProjectSettings/NotificationsSettings.asset`) must be on, with "Use APS Release Environment" on. The native code skips `registerForRemoteNotifications` when that Info.plist key is false, so the push SDK gets an empty token, throws "Failed to register", and no `notificationServices` event is sent (found on 0.6.37). Keep the two "request authorization on app launch" options off: we ask after the tutorial.
+  **Required:** Project Settings > Mobile Notifications > iOS > "Enable Push Notifications" (`UnityAddRemoteNotificationCapability` in `ProjectSettings/NotificationsSettings.asset`) must be on, with "Use APS Release Environment" on. The native code skips `registerForRemoteNotifications` when that Info.plist key is false, so the push SDK gets an empty token, throws "Failed to register", and no `notificationServices` event is sent (found on 0.6.37). Keep the two "request authorization on app launch" options off: we ask ourselves, once the first factory loop runs (see the opt-in card above).
 
   `IOSRichPushNotificationPostProcess` also adds a Notification Service Extension target, `notificationservice` (bundle id `<app id>.notificationservice`, for images in pushes). Cloud signing (`-allowProvisioningUpdates` with the Admin App Store Connect key) creates its App ID and profile. Package 4.0.2 writes that target's ARCHS without the closing parenthesis; `Assets/Scripts/Editor/IOSPushExtensionFix.cs` (order 2) repairs it. Re-check both after a push package update.
 - **Dev console:** `push status` shows whether the device is registered, why not if it isn't, and the device token (paste it into the dashboard's "Test on Device").

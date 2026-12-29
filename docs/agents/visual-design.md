@@ -1,6 +1,6 @@
 # Visual Design — Structure Art Direction & Procedural Meshes
 
-> Verified against: `feature/field-wire-mesh`, 2026-06-25; currency icons (Higgs Bosons glyph) 2026-12-13 on `release/0.7`.
+> Verified against: `feature/field-wire-mesh`, 2026-06-25; currency icons (Higgs Bosons glyph) 2026-12-13 on `release/0.7`; belt splits section release/0.8, 2026-12-29 (audit #1060/#1057 fixes).
 > Port holes + Atom Generator structure + per-building drafts added 2026-06-27.
 > Element tile icons added 2026-07-02.
 > Power Relay "broadcast pylon" structure + placement radius ring/highlight added 2026-07-03.
@@ -172,8 +172,7 @@ vacuum foam; warm white contrasts with every world's dark, cool tiles (`#1e2233`
 - Registered in `GraphicsSettings.asset` `m_AlwaysIncludedShaders` (else magenta on Android). The old
   `ConveyorFlow` (water) and `ConveyorChannel` (bed) shaders were removed.
 - `Assets/Scripts/Grid/ConveyorVisualizer.cs` — spawns one `Flow` child per segment sharing one material
-  (`GetFlowMaterial`, falls back to the opaque primitive material if the shader is missing; the Belt Splitter
-  uses it too). `RefreshAll()` rebuilds every belt after placement/removal (links and merge geometry can change
+  (`GetFlowMaterial`, falls back to the opaque primitive material if the shader is missing). `RefreshAll()` rebuilds every belt after placement/removal (links and merge geometry can change
   across the whole graph). Inbound edges per cell come from neighbours whose `ExitDir` points back at the cell —
   the same geometry `ConveyorPlacer.RelinkAll` uses.
 - Tests: `ConveyorFlowMeshBuilderTests.cs` (vertex counts, merge arms reaching each edge, monotonic flow UVs,
@@ -379,21 +378,13 @@ arrows:** Pass 3 skips them for the sink (the feeds show where items enter). Pre
 `Assets/Scenes/Dev/ChemBuildingPreview.unity`, press **3** during Play (feeds shown on a corner, middle and opposite
 corner). The Fusion Reactor still uses `EntropySinkTorus.shader` for its plasma.
 
-### Belt Splitter "river meeting a rock" structure
-The belt's field lattice forks around a teardrop rock with its point upstream; a 3-way uses two smaller rocks with a
-channel between them. Selected by `BuildingStructureKind.BeltSplitter`. The lattice shows the flow, so Pass 3
-draws no holes for it, though unconnected ports still get ground arrows.
-
-- `Assets/Scripts/Grid/ConveyorFlowMeshBuilder.cs` `BuildFork`: each exit takes its own slice of the inbound
-  edge and widens to a full belt by its exit, so branches never overlap. Overlapping full ribbons, like a merge,
-  looked wrong here: the translucent ribbons doubled up and their lines crossed. Both ends match the neighbouring
-  belts' width and `uv.x`.
-- `Assets/Scripts/Gameplay/TeardropMeshBuilder.cs`: rock(s) as one mesh, `uv.y` = 1 at the tip and high along the crown.
-- `Assets/Scripts/Gameplay/SplitterStructure.cs`: reuses the registered `CollectorStructure` shader and the belts'
-  own materials (`ConveyorVisualizer.GetFlowMaterial` / `GetChannelMaterial`), so no new always-included shader. The
-  tip flares when `SplitterState.NextFacing` changes. Host rotation points the tip upstream; the `River` child
-  undoes it, because belt meshes are built in world directions and units.
-- `Assets/Scripts/Tests/TeardropMeshBuilderTests.cs`: rock shape and fork coverage, slices, and side order.
+### Belt splits (the Belt Splitter building is retired)
+Since 2026-11-24 belt splits replace the Belt Splitter building (`BuildingStructureKind.BeltSplitter` is kept only for
+serialized values; `SplitterStructure` is gone). A split tile draws with `ConveyorVisualizer`, which calls
+`Assets/Scripts/Grid/ConveyorFlowMeshBuilder.cs` `BuildFork`: each exit takes its own slice of the inbound edge and
+widens to a full belt by its exit, so branches never overlap. Both ends match the neighbouring belts' width and
+`uv.x`. `Assets/Scripts/Gameplay/TeardropMeshBuilder.cs` (the old rock mesh) is no longer used at runtime; only
+`TeardropMeshBuilderTests` call it.
 
 ## World sky backdrops
 
