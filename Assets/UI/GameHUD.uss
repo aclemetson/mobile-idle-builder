@@ -1191,10 +1191,12 @@
 }
 
 /* Recipe tab cards (owner 2026-12-11): two to a row in portrait, three in landscape. They grow to fit the
-   ingredient table (owner 2026-12-29: at a fixed 120px the ingredient line ran off the bottom).
+   ingredient table (owner 2026-12-29: at a fixed 120px the ingredient line ran off the bottom); height auto
+   overrides the 140px of .recipe-grid > .inspector-card, and the grid's align-items: stretch keeps a row even.
    Descendant selectors (see above); percentages of the pane width, the gaps folded into the margins. */
 .inspector-scroll--recipes .inspector-recipe-card {
     width: 48%;
+    height: auto;
     min-height: 120px;
     flex-grow: 0;
     flex-shrink: 0;
@@ -1371,8 +1373,8 @@
 .ing-row {
     flex-direction: row;
     align-items: center;
-    min-height: 24px;
-    padding: 2px 4px;
+    min-height: 30px;
+    padding: 1px 4px;
     border-top-width: 1px;
     border-top-color: var(--color-border);
 }
@@ -1383,8 +1385,8 @@
 }
 
 .ing-icon {
-    width: 20px;
-    height: 20px;
+    width: 28px;
+    height: 28px;
     flex-shrink: 0;
     margin-right: 4px;
     -unity-background-scale-mode: scale-to-fit;
@@ -1400,6 +1402,7 @@
     flex-basis: 0;
     min-width: 0;
     white-space: normal;
+    -unity-text-align: middle-left;
     font-size: var(--font-size-sm);
     color: var(--color-text-primary);
     margin: 0;
