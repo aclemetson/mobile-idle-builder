@@ -107,10 +107,35 @@ namespace MobileIdleBuilder.Tests
                 r.outputQuantity = 1;
                 r.byproducts     = new[] { new RecipeIngredient { item = water, quantity = 1 }, new RecipeIngredient { item = heat, quantity = 1 } };
                 Assert.AreEqual("CO₂ + 2NH₃ → CH₄N₂O + H₂O", RecipeText.ChemEquation(r), "an escaping byproduct is left out");
+                Assert.AreEqual("→ CH₄N₂O + H₂O", RecipeText.ChemProducts(r), "the picker's line under the ingredient table");
             }
             finally
             {
                 foreach (var o in new UnityEngine.Object[] { r, co2, nh3, urea, water, heat }) UnityEngine.Object.DestroyImmediate(o);
+            }
+        }
+
+        [Test]
+        public void MethodLine_WithoutInputs_KeepsTheBuildingAndCoProducts()
+        {
+            var u235 = Item("U-235", "Uranium-235");
+            var kr   = Item("Kr", "Krypton");
+            var b    = UnityEngine.ScriptableObject.CreateInstance<BuildingSO>();
+            b.name   = "Fission Reactor";
+            var r    = UnityEngine.ScriptableObject.CreateInstance<RecipeSO>();
+            try
+            {
+                r.inputs         = new[] { new RecipeIngredient { item = u235, quantity = 1 } };
+                r.byproducts     = new[] { new RecipeIngredient { item = kr, quantity = 1 } };
+                r.validBuildings = new[] { b };
+                string building  = b.DisplayName ?? b.name;
+                Assert.AreEqual(building + " · U-235 → + Kr", RecipeText.MethodLine(r));
+                Assert.AreEqual(building + " → + Kr", RecipeText.MethodLine(r, withInputs: false),
+                    "the picker lists the inputs in its table, so the method line leaves them out");
+            }
+            finally
+            {
+                foreach (var o in new UnityEngine.Object[] { r, b, u235, kr }) UnityEngine.Object.DestroyImmediate(o);
             }
         }
 
@@ -128,6 +153,8 @@ namespace MobileIdleBuilder.Tests
             Assert.AreEqual("", RecipeText.MethodLine((RecipeSO)null));
             Assert.AreEqual("", RecipeText.InputsFormula(null));
             Assert.AreEqual("", RecipeText.ChemEquation(null));
+            Assert.AreEqual("", RecipeText.ChemProducts(null));
+            Assert.AreEqual("", RecipeText.MethodLine(null, withInputs: false));
         }
     }
 }

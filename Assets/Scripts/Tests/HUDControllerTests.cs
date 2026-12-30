@@ -215,22 +215,25 @@ namespace MobileIdleBuilder.Tests
         // BuildIngredientsUI
         // ================================================================
 
+        // The table: a header row, then per ingredient a row of icon, symbol, Have, Need (owner 2026-12-29).
+        static Label Cell(VisualElement row, int i) => row[i] as Label;
+
         [Test]
-        public void BuildIngredientsUI_NullInputs_ReturnsEmptyContainer()
+        public void BuildIngredientsUI_NullInputs_ReturnsEmptyTable()
         {
             var recipe = new RecipeJson { inputs = null };
             var result = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int>());
             Assert.AreEqual(0, result.childCount);
-            Assert.IsTrue(result.ClassListContains("recipe-inputs-row"));
+            Assert.IsTrue(result.ClassListContains("ing-table"));
         }
 
         [Test]
-        public void BuildIngredientsUI_EmptyInputs_ReturnsEmptyContainer()
+        public void BuildIngredientsUI_EmptyInputs_ReturnsEmptyTable()
         {
             var recipe = new RecipeJson { inputs = new List<RecipeIngredientJson>() };
             var result = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int>());
-            Assert.AreEqual(0, result.childCount);
-            Assert.IsTrue(result.ClassListContains("recipe-inputs-row"));
+            Assert.AreEqual(0, result.childCount, "no header without ingredients");
+            Assert.IsTrue(result.ClassListContains("ing-table"));
         }
 
         [Test]
@@ -245,11 +248,15 @@ namespace MobileIdleBuilder.Tests
                 }
             };
             var result = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int>());
-            Assert.AreEqual(1, result.childCount);
-            var lbl = result[0] as Label;
-            Assert.IsNotNull(lbl);
-            StringAssert.StartsWith("0/2", lbl.text);
-            Assert.IsTrue(lbl.ClassListContains("recipe-input-missing"));
+            Assert.AreEqual(2, result.childCount, "header + one row");
+            Assert.IsTrue(result[0].ClassListContains("ing-row--head"));
+            var row = result[1];
+            Assert.AreEqual(4, row.childCount, "icon, symbol, have, need");
+            Assert.AreEqual("up_quark", Cell(row, 1).text);
+            Assert.AreEqual("0", Cell(row, 2).text);
+            Assert.AreEqual("2", Cell(row, 3).text);
+            Assert.IsTrue(Cell(row, 2).ClassListContains("ing-have--missing"));
+            Assert.IsFalse(Cell(row, 2).ClassListContains("ing-have--met"));
         }
 
         [Test]
@@ -269,13 +276,17 @@ namespace MobileIdleBuilder.Tests
                 var recipe = new RecipeJson
                     { inputs = new List<RecipeIngredientJson> { new RecipeIngredientJson { id = "test_quark", quantity = 2 } } };
 
-                var met = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int> { { 9001, 2 } })[0] as Label;
-                Assert.AreEqual("2/2 q", met.text);
-                Assert.IsTrue(met.ClassListContains("recipe-input-met"));
-                Assert.IsFalse(met.ClassListContains("recipe-input-missing"));
+                var met = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int> { { 9001, 2 } })[1];
+                Assert.AreEqual("q", Cell(met, 1).text);
+                Assert.AreEqual("2", Cell(met, 2).text);
+                Assert.IsTrue(Cell(met, 2).ClassListContains("ing-have--met"));
+                Assert.IsFalse(Cell(met, 2).ClassListContains("ing-have--missing"));
 
-                var short1 = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int> { { 9001, 1 } })[0] as Label;
-                Assert.IsTrue(short1.ClassListContains("recipe-input-missing"), "one short is still missing");
+                var short1 = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int> { { 9001, 1 } })[1];
+                Assert.IsTrue(Cell(short1, 2).ClassListContains("ing-have--missing"), "one short is still missing");
+
+                var many = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int> { { 9001, 12_400 } })[1];
+                Assert.AreEqual("12.4k", Cell(many, 2).text, "a big count takes the short form so it fits its cell");
             }
             finally
             {
@@ -287,7 +298,7 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void BuildIngredientsUI_TwoInputs_HasOneSeparator()
+        public void BuildIngredientsUI_TwoInputs_OneRowEach()
         {
             var recipe = new RecipeJson
             {
@@ -298,12 +309,56 @@ namespace MobileIdleBuilder.Tests
                 }
             };
             var result = HudText.BuildIngredientsUI(recipe, new Dictionary<int, int>());
-            // Layout: lbl, sep, lbl — 3 children
-            Assert.AreEqual(3, result.childCount);
-            var sep = result[1] as Label;
-            Assert.IsNotNull(sep);
-            Assert.IsTrue(sep.ClassListContains("recipe-input-sep"));
-            Assert.AreEqual("+", sep.text);
+            Assert.AreEqual(3, result.childCount, "header + two rows, no separators");
+            Assert.AreEqual("proton",   Cell(result[1], 1).text);
+            Assert.AreEqual("electron", Cell(result[2], 1).text);
+        }
+
+        [Test]
+        public void BuildIngredientsUI_NoInventory_DropsTheHaveColumn()
+        {
+            // The crew world makes nothing from the inventory: just what one craft takes.
+            var recipe = new RecipeJson
+                { inputs = new List<RecipeIngredientJson> { new RecipeIngredientJson { id = "steel", quantity = 2 } } };
+            var result = HudText.BuildIngredientsUI(recipe, null);
+            Assert.AreEqual(3, result[0].childCount, "header: icon, item, need");
+            Assert.AreEqual(3, result[1].childCount);
+            Assert.AreEqual("2", Cell(result[1], 2).text);
+        }
+
+        [Test]
+        public void IngredientTable_UnknownCount_ShowsADash_AndNoColour()
+        {
+            var table = new VisualElement();
+            var ui = new ElementReuse();
+            ui.Begin(table);
+            HudText.FillIngredientTable(ui, table, new[] { new HudText.IngredientRow(null, "Rutile", -1, 2) }, "In");
+            ui.End();
+            var have = Cell(table[1], 2);
+            Assert.AreEqual("–", have.text);
+            Assert.IsFalse(have.ClassListContains("ing-have--met"));
+            Assert.IsFalse(have.ClassListContains("ing-have--missing"));
+        }
+
+        [Test]
+        public void IngredientTable_Redraw_ReusesTheRows_AndMovesTheColour()
+        {
+            // The building inspector redraws every half second: same rows, no new elements; colours follow the count.
+            var table = new VisualElement();
+            var ui = new ElementReuse();
+            ui.Begin(table);
+            HudText.FillIngredientTable(ui, table, new[] { new HudText.IngredientRow(null, "Ti", 1, 3) }, "In");
+            ui.End();
+            var firstRow = table[1];
+            Assert.IsTrue(Cell(firstRow, 2).ClassListContains("ing-have--missing"));
+
+            ui.Begin(table);
+            HudText.FillIngredientTable(ui, table, new[] { new HudText.IngredientRow(null, "Ti", 3, 3) }, "In");
+            ui.End();
+            Assert.AreEqual(0, ui.Created);
+            Assert.AreSame(firstRow, table[1]);
+            Assert.IsTrue(Cell(table[1], 2).ClassListContains("ing-have--met"));
+            Assert.IsFalse(Cell(table[1], 2).ClassListContains("ing-have--missing"));
         }
 
         // ================================================================

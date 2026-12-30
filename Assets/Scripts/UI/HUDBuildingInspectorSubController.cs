@@ -1483,23 +1483,18 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// A picker button named after the recipe's product, with a smaller second line holding its ingredients in
-        /// short form ("3He", "2H₂ + O₂") so the player need not look them up. When several buttons make the same
-        /// product (<paramref name="withMethodLine"/>), that line also says the building and method. In Chemistry the
-        /// line is always the whole reaction in formulas ("CO₂ + 2NH₃ → CH₄N₂O + H₂O"), so the player sees what each
-        /// recipe makes.
-        /// </summary>
-        /// <summary>
-        /// A recipe card (mockup): the product's icon on top, its name, then the inputs (or, in Chemistry, the
-        /// equation; a method line when several recipes make the same thing). The set recipe is outlined.
+        /// A recipe card: the product's icon on top, its name, a method line when several cards make the same product
+        /// (<paramref name="withMethodLine"/>), then the ingredient table (owner 2026-12-29; the one-line summary ran off
+        /// the card). In counts what the building has gathered for its next craft, on the set recipe only; the other
+        /// cards show a dash. In Chemistry a line under the table gives what the reaction makes ("→ CH₄N₂O + H₂O").
+        /// The set recipe is outlined.
         /// </summary>
         private Button MakeRecipeButton(VisualElement parent, RecipeSO r, bool withMethodLine)
         {
             string name   = r.outputItem?.DisplayName ?? r.DisplayName ?? r.name;
-            // In Chemistry the equation also tells apart recipes making the same product (the Combustor's CO₂ burns).
-            string second = InChemistry()  ? RecipeText.ChemEquation(r)
-                          : withMethodLine ? RecipeText.MethodLine(r)
-                          : RecipeText.InputsFormula(r);
+            string method = withMethodLine ? RecipeText.MethodLine(r, withInputs: false) : null;
+            // In Chemistry the products also tell apart recipes making the same thing (the Combustor's CO₂ burns).
+            string makes  = InChemistry() ? RecipeText.ChemProducts(r) : null;
             var btn = _ui.Take<Button>(parent, "recipe-card");
             _ui.Class(btn, "craft-btn");
             _ui.Class(btn, "inspector-card");
@@ -1512,8 +1507,28 @@ namespace MobileIdleBuilder
             ItemIcon(btn, r.outputItem?.icon)?.AddToClassList("inspector-recipe-card__icon");
             var nameLabel = _ui.Label(btn, "name", name, "inspector-recipe-card__name");
             nameLabel.pickingMode = PickingMode.Ignore;
-            if (!string.IsNullOrEmpty(second))
-                _ui.Label(btn, "method", second, "inspector-recipe-card__sub").pickingMode = PickingMode.Ignore;
+            if (!string.IsNullOrEmpty(method))
+                _ui.Label(btn, "method", method, "inspector-recipe-card__sub").pickingMode = PickingMode.Ignore;
+
+            bool staged = _em.HasBuffer<CraftStagingSlot>(_inspectorEntity);
+            var rows = new List<HudText.IngredientRow>();
+            if (r.inputs != null)
+            {
+                DynamicBuffer<CraftStagingSlot> stage = default;
+                if (staged && set) stage = _em.GetBuffer<CraftStagingSlot>(_inspectorEntity, isReadOnly: true);
+                foreach (var i in r.inputs)
+                {
+                    if (i.item == null || i.quantity <= 0) continue;
+                    long have = staged && set ? CraftStaging.Count(stage, i.item.itemId) : -1;
+                    rows.Add(new HudText.IngredientRow(i.item.icon, string.IsNullOrEmpty(i.item.symbol) ? i.item.DisplayName : i.item.symbol, have, i.quantity));
+                }
+            }
+            var table = _ui.Take<VisualElement>(btn, "ingredients");
+            _ui.Class(table, "inspector-recipe-card__table");
+            HudText.FillIngredientTable(_ui, table, rows, staged ? Loc.Ui("In") : null);
+
+            if (!string.IsNullOrEmpty(makes))
+                _ui.Label(btn, "makes", makes, "inspector-recipe-card__sub").pickingMode = PickingMode.Ignore;
             return btn;
         }
 

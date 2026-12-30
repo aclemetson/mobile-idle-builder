@@ -84,15 +84,6 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
-/* Smaller icon prefixed to each ingredient chip. */
-.recipe-input-icon {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-    margin-right: 2px;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
 /* Codex row: icon + name + entry text. */
 .codex-row {
     flex-direction: row;
