@@ -16,8 +16,11 @@ or real players in `production`. The closed beta (2027-01-18) runs on it.
 | Git tag | `build/android/<v>`, `build/ios/<v>` | `build/android-qa/<v>`, `build/ios-qa/<v>` | |
 
 Same app id and bundle id for all three (the store code's last digit keeps them apart). QA builds show a badge
-(bottom left, `v0.6.250 QA`), the version line in Settings says `QA`, and Settings > Support has **Report a bug**:
-it copies version, environment, player id and device to the clipboard and opens `links.bugReportUrl`.
+(bottom left, `v0.6.250 QA`), the version line in Settings says `QA`, and Settings > Support has **Tester page** and
+**Report a bug**. Both open the tester page on the studio site (`links.testerLinkUrl`): the build's checklist (from
+`docs/what-to-test.md` at the build's tag), bug, idea and day-3 / day-14 survey forms, read on the admin site's Feedback
+tab. When the site can't be reached, Report a bug copies version, environment, player id and device to the clipboard
+and opens `links.bugReportUrl` instead.
 Ads and purchases follow `ads.mode` and `iap.mode` in the qa environment; production builds never simulate either.
 
 **Money in the closed beta (decided 2026-12-12, replaces "no purchases" from #840):** nobody is charged, but testers

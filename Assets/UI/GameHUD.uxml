@@ -610,6 +610,7 @@
                     <ui:Toggle name="toggle-analytics" value="false" class="settings-toggle" />
                 </ui:VisualElement>
                 <ui:Label text="SUPPORT" class="drawer-section-title" />
+                <ui:Button name="btn-tester-page"    text="Tester page: checklist and surveys" class="drawer-nav-btn hidden" />
                 <ui:Button name="btn-report-bug"     text="Report a bug"   class="drawer-nav-btn hidden" />
                 <ui:Button name="btn-send-feedback"  text="Send Feedback"  class="drawer-nav-btn" />
                 <ui:Button name="btn-discord"        text="Join our Discord" class="drawer-nav-btn hidden" />

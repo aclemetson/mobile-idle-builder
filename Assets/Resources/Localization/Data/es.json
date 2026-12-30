@@ -1285,6 +1285,7 @@
     {"key": "ui.personalised_ads", "text": "Anuncios personalizados", "src": "Personalised Ads"},
     {"key": "ui.gameplay_analytics", "text": "Estadísticas de juego", "src": "Gameplay Analytics"},
     {"key": "ui.support", "text": "AYUDA", "src": "SUPPORT"},
+    {"key": "ui.tester_page_checklist_and_surveys", "text": "Página de pruebas: lista y encuestas", "src": "Tester page: checklist and surveys"},
     {"key": "ui.report_a_bug", "text": "Informar de un error", "src": "Report a bug"},
     {"key": "ui.send_feedback", "text": "Enviar comentarios", "src": "Send Feedback"},
     {"key": "ui.join_our_discord", "text": "Únete a nuestro Discord", "src": "Join our Discord"},
