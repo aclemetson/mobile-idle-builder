@@ -111,6 +111,21 @@ namespace MobileIdleBuilder
                 foreach (var i in recipe.inputs)
                     if (i.item != null && i.quantity > 0) ins.Add(FormulaTerm(i.item.symbol, i.item.DisplayName ?? i.item.name, i.quantity));
 
+            return Equation(Formula(ins), ProductsFormula(recipe));
+        }
+
+        /// <summary>
+        /// The right side of <see cref="ChemEquation"/> after an arrow ("→ CH₄N₂O + H₂O"): the line under the building
+        /// picker's ingredient table in Chemistry. Empty when the recipe makes nothing.
+        /// </summary>
+        public static string ChemProducts(RecipeSO recipe)
+        {
+            string products = recipe == null ? "" : ProductsFormula(recipe);
+            return products.Length == 0 ? "" : "→ " + products;
+        }
+
+        static string ProductsFormula(RecipeSO recipe)
+        {
             var outs = new List<string>();
             if (recipe.outputItem != null)
                 outs.Add(FormulaTerm(recipe.outputItem.symbol, recipe.outputItem.DisplayName ?? recipe.outputItem.name,
@@ -119,12 +134,17 @@ namespace MobileIdleBuilder
                 foreach (var b in recipe.byproducts)
                     if (b.item != null && b.quantity > 0 && !b.item.escapesAsEntropy)
                         outs.Add(FormulaTerm(b.item.symbol, b.item.DisplayName ?? b.item.name, b.quantity));
-
-            return Equation(Formula(ins), Formula(outs));
+            return Formula(outs);
         }
 
         /// <summary>Method line for a recipe asset: first valid building, its inputs, and non-escaping byproducts.</summary>
-        public static string MethodLine(RecipeSO recipe)
+        public static string MethodLine(RecipeSO recipe) => MethodLine(recipe, withInputs: true);
+
+        /// <summary>
+        /// <see cref="MethodLine(RecipeSO)"/>, leaving the inputs out when <paramref name="withInputs"/> is false
+        /// (the building picker lists them in its ingredient table).
+        /// </summary>
+        public static string MethodLine(RecipeSO recipe, bool withInputs)
         {
             if (recipe == null) return "";
 
@@ -139,7 +159,7 @@ namespace MobileIdleBuilder
                     if (b.item != null && b.quantity > 0 && !b.item.escapesAsEntropy)
                         co.Add(Term(b.item.symbol, b.item.DisplayName ?? b.item.name, b.quantity));
 
-            return MethodLine(building, recipe.MethodLabel, InputsFormula(recipe), Formula(co));
+            return MethodLine(building, recipe.MethodLabel, withInputs ? InputsFormula(recipe) : "", Formula(co));
         }
     }
 }

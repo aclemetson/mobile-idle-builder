@@ -91,7 +91,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The crew world's idle snapshot (C9; docs/agents/tasks/crew-c9-offline.md), pure and unit-tested: what the factory earns a second
+    /// The crew world's idle snapshot (C9; docs/agents/tasks/archive/crew-c9-offline.md), pure and unit-tested: what the factory earns a second
     /// while the app is closed or the player is in another world. It reuses the live rules (<see cref="CrewRules"/>, <see cref="CrewPower"/>,
     /// <see cref="CrewWear"/>, <see cref="CrewTrucks"/>) but as steady-state rates.
     /// <list type="number">

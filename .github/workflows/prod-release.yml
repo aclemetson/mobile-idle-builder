@@ -27,8 +27,10 @@ concurrency:
   group: prod-release
   cancel-in-progress: false
 
+# Read-only by default: the self-hosted Unity build runs third-party editor code, so it must not hold a
+# write token (#939). Only the release job, which tags and creates the GitHub Release, gets write.
 permissions:
-  contents: write   # needed to create tags and GitHub Releases
+  contents: read
 
 jobs:
   # ── Job 1: Build AAB on the local Windows machine ────────────────────────────
@@ -57,7 +59,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
-          fetch-depth: 0   # needed for git tag push later
+          fetch-depth: 0
+          persist-credentials: false   # no token left in .git/config while Unity runs; the release job pushes the tag
 
       - name: Read version
         id: version
@@ -190,6 +193,8 @@ jobs:
     name: Tag + Play Store + GitHub Release
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the tag and the GitHub Release
 
     env:
       VERSION: ${{ needs.build.outputs.version }}

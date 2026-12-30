@@ -383,8 +383,7 @@ Since 2026-11-24 belt splits replace the Belt Splitter building (`BuildingStruct
 serialized values; `SplitterStructure` is gone). A split tile draws with `ConveyorVisualizer`, which calls
 `Assets/Scripts/Grid/ConveyorFlowMeshBuilder.cs` `BuildFork`: each exit takes its own slice of the inbound edge and
 widens to a full belt by its exit, so branches never overlap. Both ends match the neighbouring belts' width and
-`uv.x`. `Assets/Scripts/Gameplay/TeardropMeshBuilder.cs` (the old rock mesh) is no longer used at runtime; only
-`TeardropMeshBuilderTests` call it.
+`uv.x`. The old rock mesh (`TeardropMeshBuilder`) was deleted 2026-12-29 (#1047).
 
 ## World sky backdrops
 

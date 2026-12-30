@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// The hauling priorities of the crew buildings (C4c; docs/agents/tasks/crew-c4c-priorities-job-board.md), pure over
+    /// The hauling priorities of the crew buildings (C4c; docs/agents/tasks/archive/crew-c4c-priorities-job-board.md), pure over
     /// <see cref="CurrentRunData.crewPriorities"/>. Only High and Off are stored: setting Normal removes the entry. A prestige
     /// replaces <see cref="CurrentRunData"/>, so the list clears with the run.
     /// </summary>

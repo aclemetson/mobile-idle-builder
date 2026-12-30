@@ -75,7 +75,7 @@ namespace MobileIdleBuilder
         // A glide slower than this (world units/s) is not noticeable, so a press then can still tap.
         internal const float GlideTapBlockSpeed = 0.3f;
 
-        // ── Tutorial pan API (matches old IsometricCameraFollow) ─────────────
+        // ── Tutorial pan API ─────────────────────────────────────────────────
         public void PanTo(Vector3 worldPos) => _panTarget = worldPos;
         public void ResumeFollow()          => _panTarget = null;
 

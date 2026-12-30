@@ -86,7 +86,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The crew world's job board (C4b; docs/agents/tasks/crew-c4b-transporters.md): pure, no Unity, unit-tested. It mirrors
+    /// The crew world's job board (C4b; docs/agents/tasks/archive/crew-c4b-transporters.md): pure, no Unity, unit-tested. It mirrors
     /// <c>EngSim.JobBoard</c> (the numbers the crew sim tuned) and works on a snapshot, never on ECS.
     /// <list type="number">
     /// <item><b>Needs.</b> For every running building (a worker of its role posted) and each input of its recipe:

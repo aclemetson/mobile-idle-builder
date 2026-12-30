@@ -51,7 +51,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// The Ecosystem supply truck's rules (C11c; docs/agents/tasks/crew-c11c-assembly-supply.md), pure and unit-tested. They mirror
+    /// The Ecosystem supply truck's rules (C11c; docs/agents/tasks/archive/crew-c11c-assembly-supply.md), pure and unit-tested. They mirror
     /// <c>EngSim.Supply</c> (the numbers the crew sim tuned), with one change the owner made: the truck buys from the player's Biology stock.
     /// <list type="bullet">
     /// <item><b>When:</b> a truck is sent once a crew recipe that takes the supply item is unlocked (the Dyson Node), and only while the dock's

@@ -1190,15 +1190,17 @@
     margin: 0 0 var(--spacing-sm) 0;
 }
 
-/* Recipe tab cards (owner 2026-12-11): one fixed size, two to a row in portrait, three in landscape.
+/* Recipe tab cards (owner 2026-12-11): two to a row in portrait, three in landscape. They grow to fit the
+   ingredient table (owner 2026-12-29: at a fixed 120px the ingredient line ran off the bottom); height auto
+   overrides the 140px of .recipe-grid > .inspector-card, and the grid's align-items: stretch keeps a row even.
    Descendant selectors (see above); percentages of the pane width, the gaps folded into the margins. */
 .inspector-scroll--recipes .inspector-recipe-card {
     width: 48%;
-    height: 120px;
+    height: auto;
     min-height: 120px;
     flex-grow: 0;
     flex-shrink: 0;
-    justify-content: center;
+    justify-content: flex-start;
     overflow: hidden;
     margin: 0 1% 8px 1%;
 }
@@ -1356,27 +1358,84 @@
     white-space: normal;
 }
 
-.recipe-inputs-row {
-    flex-direction: row;
-    flex-wrap: wrap;
+/* A recipe card's ingredient table (HudText.FillIngredientTable, owner 2026-12-29): a header, then one row per
+   ingredient: picture, symbol, how many there are (Have in the Recipes panel, In on a building's picker), how many
+   one craft takes. Rows never wrap, so a count is never cut off; a long name wraps inside its cell. */
+.ing-table {
+    flex-direction: column;
+    align-self: stretch;
     margin-top: 2px;
+    border-radius: 6px;
+    background-color: rgba(10, 14, 26, 0.45);
+    overflow: hidden;
 }
 
-.recipe-input-met {
-    color: var(--color-success);
-    font-size: var(--font-size-sm);
+.ing-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 30px;
+    padding: 1px 4px;
+    border-top-width: 1px;
+    border-top-color: var(--color-border);
 }
 
-.recipe-input-missing {
-    color: var(--color-danger);
-    font-size: var(--font-size-sm);
+.ing-row--head {
+    min-height: 18px;
+    border-top-width: 0;
 }
 
-.recipe-input-sep {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    margin-left: 4px;
+.ing-icon {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
     margin-right: 4px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.ing-row--head > .ing-icon {
+    height: 1px;
+}
+
+.ing-name {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    white-space: normal;
+    -unity-text-align: middle-left;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    margin: 0;
+    padding: 0;
+}
+
+.ing-num {
+    width: 26%;
+    flex-shrink: 0;
+    -unity-text-align: middle-right;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-on-card);
+    margin: 0;
+    padding: 0 0 0 2px;
+}
+
+.ing-row--head > Label {
+    font-size: 10px;
+    -unity-font-style: bold;
+    color: var(--color-text-secondary);
+}
+
+.ing-have--met {
+    color: var(--color-success);
+}
+
+.ing-have--missing {
+    color: var(--color-danger);
+}
+
+.inspector-recipe-card__table {
+    margin-top: 4px;
+    margin-bottom: 2px;
 }
 
 .recipe-row--locked {
@@ -2382,11 +2441,7 @@
 }
 
 .recipe-card__inputs {
-    justify-content: center;
-}
-
-.recipe-card__inputs > Label {
-    white-space: normal;
+    margin-top: 2px;
 }
 
 .recipe-card__hint {
@@ -2442,8 +2497,6 @@
 .recipe-card .recipe-card__formula,
 .recipe-card .recipe-card__meta,
 .recipe-card .recipe-card__method,
-.recipe-card .recipe-input-sep,
-.recipe-card .recipe-input-plain,
 .recipe-card .recipe-lock-hint,
 .inspector-recipe-card .inspector-recipe-card__sub {
     color: var(--color-text-on-card);
@@ -4068,12 +4121,6 @@
 
 .crew-hire-tip {
     margin-top: var(--spacing-sm);
-}
-
-/* A crew-world card's inputs: what one craft takes, no inventory counts. */
-.recipe-input-plain {
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
 }
 
 /* Statistics: the figures as tiles, two to a row, instead of a list of rows. */

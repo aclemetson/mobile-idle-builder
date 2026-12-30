@@ -57,7 +57,7 @@ namespace MobileIdleBuilder.Crew
     }
 
     /// <summary>
-    /// C4b: a transporter's job (docs/agents/tasks/crew-c4b-transporters.md). Lives on every agent, but only transporters
+    /// C4b: a transporter's job (docs/agents/tasks/archive/crew-c4b-transporters.md). Lives on every agent, but only transporters
     /// ever leave <see cref="CrewHaulPhase.None"/>. Source and Dest are building anchor keys (x * 10000 + y), so a demolished
     /// or moved building is simply not found. Item is the ECS item id; Qty is what the job was planned for, Carried what the
     /// cart holds once it is picked up. Only the main thread writes it (<see cref="CrewHauler"/>).
