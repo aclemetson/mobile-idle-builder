@@ -59,6 +59,7 @@ namespace MobileIdleBuilder
         private Button _btnPrivacyPolicy;
         private Button _btnDiscord;
         private Button _btnReportBug;
+        private Button _btnTesterPage;
         private Label  _versionLabel;
 
         private Label  _accountLabel;
@@ -122,6 +123,7 @@ namespace MobileIdleBuilder
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        -= OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              -= OnDiscord;
             if (_btnReportBug        != null) _btnReportBug.clicked            -= OnReportBug;
+            if (_btnTesterPage       != null) _btnTesterPage.clicked           -= OnTesterPage;
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         -= OnGoogleSignIn;
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          -= OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           -= OnPlayerName;
@@ -182,6 +184,8 @@ namespace MobileIdleBuilder
             _btnDiscord           = root.Q<Button>("btn-discord");
             _btnReportBug         = root.Q<Button>("btn-report-bug");
             _btnReportBug?.EnableInClassList("hidden", !FeatureFlags.IsQaBuild);
+            _btnTesterPage        = root.Q<Button>("btn-tester-page");
+            _btnTesterPage?.EnableInClassList("hidden", !TesterPage.Available(FeatureFlags.IsTestBuild, FeatureFlags.TesterLinkUrl));
             _versionLabel         = root.Q<Label>("settings-version");
             _accountLabel         = root.Q<Label>("settings-account");
             _btnGoogleSignIn      = root.Q<Button>("btn-google-sign-in");
@@ -277,6 +281,7 @@ namespace MobileIdleBuilder
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        += OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              += OnDiscord;
             if (_btnReportBug        != null) _btnReportBug.clicked            += OnReportBug;
+            if (_btnTesterPage       != null) _btnTesterPage.clicked           += OnTesterPage;
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         += OnGoogleSignIn;
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          += OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           += OnPlayerName;
@@ -733,16 +738,38 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// QA builds (f6): copies the build details to the clipboard, then opens the testers' bug forum
-        /// (<c>links.bugReportUrl</c>) so the tester pastes them into the report.
+        /// Test builds: the tester page on the studio site (checklist, bug, idea and survey forms), opened at the
+        /// checklist. Without an answer from the site it falls back to the bug forum.
+        /// </summary>
+        private void OnTesterPage()
+        {
+            TesterPage.Open(TesterPage.Checklist, SaveManager.Instance?.Current?.createdUtc, ReportBugInForum);
+            TelemetryService.Instance?.RecordFeedbackOpened("settings_tester_page");
+        }
+
+        /// <summary>
+        /// QA builds (f6): the bug form on the tester page, which already knows the build, player and device. When the
+        /// site can't be reached (or test builds have no tester link), the testers' bug forum as before.
         /// </summary>
         private void OnReportBug()
+        {
+            TelemetryService.Instance?.RecordFeedbackOpened("settings_bug_report");
+            if (TesterPage.Available(FeatureFlags.IsTestBuild, FeatureFlags.TesterLinkUrl))
+                TesterPage.Open(TesterPage.Bug, SaveManager.Instance?.Current?.createdUtc, ReportBugInForum);
+            else
+                ReportBugInForum();
+        }
+
+        /// <summary>
+        /// Copies the build details to the clipboard, then opens the testers' bug forum (<c>links.bugReportUrl</c>) so
+        /// the tester pastes them into the report.
+        /// </summary>
+        private void ReportBugInForum()
         {
             string playerId = SaveManager.Instance?.Current?.playerId;
             string device   = $"{SystemInfo.deviceModel} / {SystemInfo.operatingSystem}";
             GUIUtility.systemCopyBuffer = BugReportDetails(Application.version, UgsEnvironment.Name, playerId, device);
             Application.OpenURL(FeatureFlags.BugReportUrl);
-            TelemetryService.Instance?.RecordFeedbackOpened("settings_bug_report");
         }
 
         /// <summary>The build details a QA bug report starts with (pasted from the clipboard).</summary>

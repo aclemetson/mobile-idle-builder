@@ -93,6 +93,7 @@ namespace MobileIdleBuilder
         public const string PrivacyPolicyUrlKey    = "links.privacyPolicyUrl";
         public const string DiscordUrlKey          = "links.discordUrl";
         public const string BugReportUrlKey        = "links.bugReportUrl";   // QA builds: Settings > Report a bug (f6)
+        public const string TesterLinkUrlKey       = "links.testerLinkUrl";  // test builds: Settings > Tester page
         public const string UpdateEnabledKey       = "update.enabled";
         public const string UpdateLatestAndroidKey = "update.latest.android";
         public const string UpdateLatestIosKey     = "update.latest.ios";
@@ -158,6 +159,9 @@ namespace MobileIdleBuilder
         public const string DiscordUrlDefault       = "https://discord.gg/aVt8Z9ntkC";
         // QA builds (f6): where Report a bug opens. Point it at the testers' bug forum in the qa environment.
         public const string BugReportUrlDefault     = DiscordUrlDefault;
+        // Test builds: the studio site hands out a personal tester page link (site src/tester.js). Blank hides the
+        // Tester page button and Report a bug goes straight to links.bugReportUrl again.
+        public const string TesterLinkUrlDefault    = "https://clemteksoftworks.com/api/tester/link";
         // App update prompt on the splash (AppUpdateCheck). Off by default so a fetch failure never prompts;
         // blank versions never prompt. CI writes update.latest.* after each store upload
         // (scripts/set-remote-config.ps1); update.minimum.* is set by hand to force an update.
@@ -212,6 +216,7 @@ namespace MobileIdleBuilder
             new FlagDef(PrivacyPolicyUrlKey,      FlagType.String),
             new FlagDef(DiscordUrlKey,            FlagType.String),
             new FlagDef(BugReportUrlKey,          FlagType.String),
+            new FlagDef(TesterLinkUrlKey,         FlagType.String),
             new FlagDef(UpdateEnabledKey,         FlagType.Bool),
             new FlagDef(UpdateLatestAndroidKey,   FlagType.String),
             new FlagDef(UpdateLatestIosKey,       FlagType.String),
@@ -379,6 +384,7 @@ namespace MobileIdleBuilder
         public static string PrivacyPolicyUrl     => GetString(PrivacyPolicyUrlKey,     PrivacyPolicyUrlDefault);
         public static string DiscordUrl           => GetString(DiscordUrlKey,           DiscordUrlDefault);
         public static string BugReportUrl         => GetString(BugReportUrlKey,         BugReportUrlDefault);
+        public static string TesterLinkUrl        => GetString(TesterLinkUrlKey,        TesterLinkUrlDefault);
         public static bool   UpdateEnabled        => GetBool(UpdateEnabledKey,          UpdateEnabledDefault);
         public static string UpdateMessage        => Loc.Data(GetString(UpdateMessageKey,        UpdateMessageDefault));
 
