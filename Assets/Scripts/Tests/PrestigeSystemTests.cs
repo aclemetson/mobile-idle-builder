@@ -18,6 +18,7 @@ namespace MobileIdleBuilder.Tests
         private EntityManager _em;
         private Entity _playerEntity;
         private GameObject _megaServiceGO;
+        private GameObject _shopGO;
         private MegastructureSO _megaData;
 
         [SetUp]
@@ -44,7 +45,24 @@ namespace MobileIdleBuilder.Tests
         {
             if (_megaServiceGO != null) { Object.DestroyImmediate(_megaServiceGO); _megaServiceGO = null; }
             if (_megaData      != null) { Object.DestroyImmediate(_megaData);      _megaData      = null; }
+            if (_shopGO        != null) { Object.DestroyImmediate(_shopGO);        _shopGO        = null; }
+            // OnDestroy doesn't run in edit mode, and `Instance?.` still calls a destroyed object: let go of both.
+            ClearInstance<MegastructureService>();
+            ClearInstance<PersistentUpgradeService>();
             if (_world.IsCreated) _world.Dispose();
+        }
+
+        private static void ClearInstance<T>() where T : MonoBehaviour =>
+            typeof(SingletonMonoBehaviour<T>).GetProperty("Instance").SetValue(null, null);
+
+        private void SpawnShopWithEntropyEcho(int level)
+        {
+            _shopGO = new GameObject("PersistentUpgradeService");
+            var svc = _shopGO.AddComponent<PersistentUpgradeService>();
+            typeof(SingletonMonoBehaviour<PersistentUpgradeService>)
+                .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(svc, null);
+            svc.LoadFromSave(new System.Collections.Generic.List<string> { "entropy_echo:" + level });
         }
 
         /// <summary>
@@ -134,6 +152,46 @@ namespace MobileIdleBuilder.Tests
             var prestige = _em.GetComponentData<PrestigeData>(_playerEntity);
             Assert.AreEqual(100L, prestige.PrestigeCurrency,
                 "Stage-5 megastructure reward must double prestige currency gain (50 → 100)");
+        }
+
+        [Test]
+        public void Preview_IsWhatThePrestigePays_WithShopAndMegastructure()
+        {
+            SpawnShopWithEntropyEcho(5);                 // +25%
+            SpawnMegastructureWithPrestigeBonus(1.0f);   // x2
+            const double netWorth = 5e11;                // log10(1e8) x 50 = 400, x1.25 = 500, x2 = 1000
+            long preview = HudText.CalculatePrestigePreview(netWorth);
+
+            _em.SetComponentData(_playerEntity, new PlayerProgressData { NetWorth = netWorth, PrestigeRequested = true });
+            _world.Update();
+
+            Assert.AreEqual(1000L, preview);
+            Assert.AreEqual(preview, _em.GetComponentData<PrestigeData>(_playerEntity).PrestigeCurrency);
+        }
+
+        [TestCase(400, 0.25f, 0f, 500)]
+        [TestCase(400, 0f, 1f, 800)]
+        [TestCase(400, 0.25f, 1f, 1000)]
+        [TestCase(100, 0.15f, 0f, 115)]
+        [TestCase(50, 0.05f, 0f, 52)]
+        public void Bonuses_ApplyExactly_RoundedDown(int baseAward, float shop, float mega, int expected)
+        {
+            // Half a point above the whole number, so the log's own rounding can't decide the test.
+            double netWorth = 5000d * System.Math.Pow(10d, (baseAward + 0.5d) / 50d);
+            Assert.AreEqual((long)expected, PrestigeMath.Earned(netWorth, 5000f, 50f, shop, mega));
+        }
+
+        [TestCase(double.NaN)]
+        [TestCase(double.PositiveInfinity)]
+        [TestCase(double.NegativeInfinity)]
+        [TestCase(-1d)]
+        public void NonFiniteNetWorth_AwardsZero_AndKeepsTheBalance(double netWorth)
+        {
+            _em.SetComponentData(_playerEntity, new PrestigeData { PrestigeCurrency = 3000L });
+            _em.SetComponentData(_playerEntity, new PlayerProgressData { NetWorth = netWorth, PrestigeRequested = true });
+            _world.Update();
+            Assert.AreEqual(3000L, _em.GetComponentData<PrestigeData>(_playerEntity).PrestigeCurrency);
+            Assert.AreEqual(0L, HudText.CalculatePrestigePreview(netWorth));
         }
 
         [Test]

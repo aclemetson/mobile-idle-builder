@@ -13,7 +13,7 @@ namespace MobileIdleBuilder
     }
 
     /// <summary>
-    /// Where crew workers stand (C4a; docs/agents/tasks/crew-c4a-workers-on-the-map.md), as pure functions so the rules are
+    /// Where crew workers stand (C4a; docs/agents/tasks/archive/crew-c4a-workers-on-the-map.md), as pure functions so the rules are
     /// unit-tested without a scene. A <c>walkable</c> callback says whether a cell can be stood on (inside the unlocked
     /// area, under no building); it must return false off the map.
     /// <list type="bullet">

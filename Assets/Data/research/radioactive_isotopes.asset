@@ -15,7 +15,7 @@ MonoBehaviour:
   id: radioactive_isotopes
   displayName: Radioactive Decay
   description: 'Radon, Polonium and Lead: the bottom of the main decay chain.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: d3948fabb83d0864e9a6ac70a231299c, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: abb53d4bc88af97469f50438b6f6f0be, type: 2}
@@ -36,6 +36,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 75829ddfe2b1a324e8eb7c5ec2991be3, type: 2}

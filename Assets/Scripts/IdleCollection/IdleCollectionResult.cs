@@ -37,7 +37,6 @@ namespace MobileIdleBuilder
             EntropyEarned > 0 || MoneyEarned >= 1d || (ItemsEarned != null && ItemsEarned.Count > 0);
 
         public string FormatElapsed() => FormatDuration(ElapsedSeconds);
-        public string FormatCapped()  => FormatDuration(CappedSeconds);
         public string FormatMax()     => FormatDuration(MaxSeconds);
 
         private static string FormatDuration(float seconds)

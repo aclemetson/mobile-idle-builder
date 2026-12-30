@@ -49,6 +49,7 @@ namespace MobileIdleBuilder
         public IdleCollectionSnapshot idleSnapshot = new();   // active site's offline chain snapshot (mirrors siteSnapshots[activeSiteIndex])
         public List<IdleCollectionSnapshot> siteSnapshots = new(); // per-site offline snapshots; index = site index. Inactive sites keep producing from these. Cleared on prestige.
         public string idleCollectionApplied;   // ISO 8601 — set after each session's offline calc to prevent double-apply
+        public string offlinePaidThroughUtc;   // ISO 8601 — end of the offline time paid so far; time before it is never paid again (ClockGuard, changed phone clocks)
         // Recipe knowledge (recipes researched in any run), mirrored from recipe_knowledge.json so it roams
         // with the cloud save. Survives prestige. recipeKnowledgeVersion 0 = never written (older save):
         // RecipeKnowledgeService back-fills it from the device file; > 0 = authoritative for this profile.
@@ -62,18 +63,23 @@ namespace MobileIdleBuilder
         public bool  adFree;                                // Ad-free purchase owned (#503): ad rewards without ads + 20% income. Survives prestige.
         public long  pveStrings;
         public List<string> pveTrack = new();
+        // Seasons (#642, SeasonService): points, task stages and claimed tiers of the current season. Account-wide (a prestige keeps it); absent in older saves = no season played.
+        public SeasonSaveData season = new();
         public List<string> pveCosmetics = new();           // owned cosmetic ids (PveCosmetics, #500)
         public string pveNameColor;                         // equipped leaderboard name colour ("" / null = none)
         public string pveTitle;                             // equipped leaderboard title
         public string pveBeltTheme;                         // equipped belt theme (own grid only)               // tournament track levels "id:level" (TournamentTrack, #500). Survives prestige.                            // Strings, the tournament currency (#500). Survives prestige and Ascension.
         public long  paidCurrency;                          // Crystals (◆) — earned via achievements / IAP
         public long  crystalsPurchased;                     // Lifetime IAP crystals (audit trail)
+        public List<string> grantedPurchases               = new();   // store transaction ids of crystal packs already added to this save (IAPService, #970): a purchase the store delivers again is not paid twice. Newest 100. Survives prestige.
         public List<SimulatedPurchase> simulatedPurchases   = new();   // pretend purchases in dev/QA builds (SimulatedStore): count against the monthly test budget; a production build takes them back. Survives prestige.
         public double lastKnownNetWorth;                    // Snapshot written by ECSLoadBridge; used by shop entropy scaling
         public string speedBoostExpiryUtc;                  // ISO 8601 — null/empty means no active speed boost
         public List<string> achievements                    = new();
         public List<AchievementProgressEntry> achievementProgress = new();
         public List<string> unclaimedAchievements           = new(); // completed but reward not yet claimed
+        public long   lastRunEntropySpent;   // entropy spent in the run the last prestige ended. Survives prestige.
+        public long   dailyEntropyBase;      // lastRunEntropySpent when the daily period began: the day's entropy goal scales from it, so a prestige mid-day can't move it
         public string dailyResetUtc;   // ISO 8601 — when current daily period expires
         public string weeklyResetUtc;  // ISO 8601 — when current weekly period expires (Mon 00:00 UTC)
         public string monthlyResetUtc; // ISO 8601 — when current monthly period expires (1st of month)
@@ -500,7 +506,7 @@ namespace MobileIdleBuilder
     public class AchievementProgressEntry
     {
         public string id;
-        public int count;
+        public long count;   // long: entropy counts run into the billions
     }
 
     /// <summary>When a rewarded-ad placement was last watched (starts its cooldown).</summary>

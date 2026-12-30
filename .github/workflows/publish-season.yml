@@ -1,0 +1,146 @@
+name: Publish Season
+
+# Publishes one season from live-ops/seasons/<id>.json (#642, l4b) to a UGS environment, in two places so the game
+# and the server always run the same season:
+#   1. Cloud Save custom item season_<id>, key "def" (the Cloud Code module reads it in SeasonReport / SeasonClaim)
+#   2. Remote Config season.id and season.def (the game reads them at the next cold start)
+# The server's copy goes first: a game that sees the season before the server knows it would get refused reports.
+# season.enabled is left alone; turn seasons on or off with the flag.
+#
+# On a pull request it only checks the files: scripts/test_season_publish.py and the module test that runs the
+# game's own season checks on every file (LiveOpsSeasons_AllFilesPassTheGamesChecks).
+# Started by hand or by the admin site's Game config page (workflow_dispatch). Manual workflows run only once
+# this file is on main. Runbook: live-ops/README.md "Seasons".
+#
+# Service account: ci-project (UGS_PROJECT_SERVICE_KEY_ID / _SECRET) needs Remote Config Admin (it has it) and
+# Cloud Save Editor for the custom item.
+
+on:
+  pull_request:
+    paths:
+      - 'live-ops/seasons/**'
+      - 'scripts/season_publish.py'
+      - 'scripts/test_season_publish.py'
+      - 'Assets/Scripts/Seasons/SeasonDefinition.cs'
+      - 'Assets/Scripts/Seasons/SeasonServerRules.cs'
+      - '.github/workflows/publish-season.yml'
+  workflow_dispatch:
+    inputs:
+      season:
+        description: Season file in live-ops/seasons/ (for example season_1.json)
+        type: string
+        required: true
+      environment:
+        description: UGS environment to publish to
+        type: choice
+        options: [development, qa, production]
+        default: development
+      dry_run:
+        description: Check and show what would be written, but write nothing
+        type: boolean
+        default: true
+      confirm:
+        description: Type "production" to allow a production publish
+        type: string
+        default: ''
+
+concurrency:
+  group: publish-season-${{ github.event.pull_request.number || inputs.environment }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Check the season files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Script tests
+        run: cd scripts && python3 -m unittest test_season_publish
+
+      - name: The game's season checks
+        run: dotnet test CloudCode/PveModule/PveModule.sln -c Release --nologo --filter "FullyQualifiedName~LiveOpsSeasons"
+
+      - name: Check the chosen season
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          SEASON_FILE: ${{ inputs.season }}
+        run: |
+          case "$SEASON_FILE" in
+            */*|*\\*|..*|'') echo "::error::season must be a file name in live-ops/seasons/"; exit 1 ;;
+          esac
+          python3 scripts/season_publish.py check "live-ops/seasons/$SEASON_FILE"
+
+  publish:
+    name: Publish to ${{ inputs.environment }}
+    needs: validate
+    if: github.event_name == 'workflow_dispatch'
+    environment: ${{ inputs.environment == 'production' && 'production' || inputs.environment == 'qa' && 'qa' || '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      UGS_SERVICE_KEY_ID: ${{ secrets.UGS_PROJECT_SERVICE_KEY_ID }}
+      UGS_SERVICE_SECRET: ${{ secrets.UGS_PROJECT_SERVICE_KEY_SECRET }}
+      UGS_PROJECT_ID: ${{ secrets.UGS_PROJECT_ID }}
+      ENV_ID: ${{ inputs.environment == 'production' && secrets.UGS_ENV_ID_PRODUCTION || inputs.environment == 'qa' && secrets.UGS_ENV_ID_QA || secrets.UGS_ENV_ID_DEVELOPMENT }}
+      SEASON_FILE: ${{ inputs.season }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Check the production confirmation
+        if: inputs.environment == 'production' && inputs.confirm != 'production'
+        run: |
+          echo '::error::Publishing to production needs the confirm input set to "production".'
+          exit 1
+
+      - name: Check the secrets
+        run: |
+          missing=""
+          for v in UGS_SERVICE_KEY_ID UGS_SERVICE_SECRET UGS_PROJECT_ID ENV_ID; do
+            [ -z "${!v}" ] && missing="$missing $v"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing secret(s):$missing"; exit 1; fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            /live-ops/seasons/
+            /scripts/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Build the payloads
+        run: |
+          python3 scripts/season_publish.py build "live-ops/seasons/$SEASON_FILE" "$RUNNER_TEMP/rc.json" "$RUNNER_TEMP/cs.json"
+          echo "SEASON_ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["season.id"])' "$RUNNER_TEMP/rc.json")" >> "$GITHUB_ENV"
+
+      - name: Write the server's copy (Cloud Save season_<id>)
+        run: |
+          url="https://services.api.unity.com/cloud-save/v1/data/projects/$UGS_PROJECT_ID/environments/$ENV_ID/custom/season_$SEASON_ID/items"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: would POST $(wc -c < "$RUNNER_TEMP/cs.json") bytes to custom item season_$SEASON_ID, key def."
+            exit 0
+          fi
+          code=$(curl -sS -o "$RUNNER_TEMP/cs-out.json" -w '%{http_code}' -u "$UGS_SERVICE_KEY_ID:$UGS_SERVICE_SECRET" \
+            -H 'Content-Type: application/json' --data-binary "@$RUNNER_TEMP/cs.json" "$url")
+          if [ "$code" != "200" ]; then
+            echo "::error::Cloud Save answered $code (the ci-project service account needs Cloud Save Editor). Remote Config was not changed."
+            cat "$RUNNER_TEMP/cs-out.json"; exit 1
+          fi
+          echo "Cloud Save: season_$SEASON_ID / def written."
+
+      - name: Write Remote Config (season.id, season.def)
+        shell: pwsh
+        run: |
+          $dry = $env:DRY_RUN -eq 'true'
+          ./scripts/set-remote-config.ps1 -EnvironmentId $env:ENV_ID -JsonFile (Join-Path $env:RUNNER_TEMP 'rc.json') -DryRun:$dry
+          "Published live-ops/seasons/$env:SEASON_FILE @ $env:GITHUB_SHA to ${{ inputs.environment }} (dry run: $dry). Players get it at their next cold start." >> $env:GITHUB_STEP_SUMMARY

@@ -1,6 +1,6 @@
 <linker>
-  <!-- Preserve Google Sign-In plugin from IL2CPP managed stripping -->
-  <assembly fullname="Google.SignIn" preserve="all"/>
+  <!-- Google Sign-In plugin (iOS). Assets/GoogleSignIn has no asmdef, so it compiles into Assembly-CSharp. -->
+  <assembly fullname="Assembly-CSharp" preserve="all" ignoreIfMissing="1"/>
 
   <!-- Preserve UGS assemblies used via async/reflection paths.
 

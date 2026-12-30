@@ -308,14 +308,19 @@ namespace MobileIdleBuilder
                 return;
             }
 
-            foreach (var achievement in all)
+            // Milestone lines show one stage at a time (AchievementLines).
+            _stageCounts = AchievementLines.StageCounts(all);
+            foreach (var achievement in AchievementLines.Visible(all, _service.IsCompleted, _service.IsClaimable))
             {
-                if (achievement == null || achievement.category != _category) continue;
+                if (achievement.category != _category) continue;
+                if (AchievementLines.InHiddenWorld(achievement, id => ItemDatabase.GetStatic(id)?.world, WorldGate.IsHidden)) continue;
                 _list.Add(BuildCard(achievement));
             }
 
             HUDController.SetElementVisible(_claimAll, _service.ClaimableCount > 0);
         }
+
+        System.Collections.Generic.Dictionary<string, int> _stageCounts;
 
         VisualElement BuildCard(AchievementSO achievement)
         {
@@ -344,6 +349,13 @@ namespace MobileIdleBuilder
             var descLabel = new Label(isHidden ? Loc.Ui("Complete a hidden objective to reveal.") : achievement.Description);
             descLabel.AddToClassList("ach-card-desc");
             body.Add(nameLabel);
+            if (!isHidden && !string.IsNullOrEmpty(achievement.line) && _stageCounts != null
+                && _stageCounts.TryGetValue(achievement.line, out int stageCount) && stageCount > 1)
+            {
+                var stageLabel = new Label(Loc.Ui("Stage {0} of {1}", achievement.stage, stageCount));
+                stageLabel.AddToClassList("ach-card-stage");
+                body.Add(stageLabel);
+            }
             body.Add(descLabel);
 
             // Currency reward hint
@@ -388,8 +400,9 @@ namespace MobileIdleBuilder
             // Progress bar (in-progress achievements with quantity > 1)
             if (!isHidden && !isDone && achievement.triggerQuantity > 1)
             {
-                int progress = _service.GetProgress(achievement.id);
-                float ratio  = Mathf.Clamp01((float)progress / achievement.triggerQuantity);
+                long progress = _service.GetProgress(achievement.id);
+                long target   = _service.TargetFor(achievement);
+                float ratio   = Mathf.Clamp01((float)((double)progress / target));
 
                 var barWrap = new VisualElement();
                 barWrap.AddToClassList("ach-progress-bar");
@@ -399,7 +412,10 @@ namespace MobileIdleBuilder
                 barWrap.Add(fill);
                 row.Add(barWrap);
 
-                var progLabel = new Label($"{progress:N0} / {achievement.triggerQuantity:N0}");
+                // A goal that scales with the player reaches billions: short form, like entropy everywhere else.
+                var progLabel = new Label(achievement.lastRunShare > 0f
+                    ? $"{NumberFormat.Entropy(progress)} / {NumberFormat.Entropy(target)}"
+                    : $"{progress:N0} / {target:N0}");
                 progLabel.AddToClassList("ach-card-desc");
                 row.Add(progLabel);
             }

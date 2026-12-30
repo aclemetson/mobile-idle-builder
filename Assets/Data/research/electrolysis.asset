@@ -15,7 +15,7 @@ MonoBehaviour:
   id: electrolysis
   displayName: Electrolysis
   description: 'Electrolysis: Alumina, Copper, Aluminium Ingot, Copper Wire.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 566254a82e7250444a688ab9f90bfc84, type: 3}
   branch: 2
   prerequisites:
   - {fileID: 11400000, guid: 6eeac5569bd9dd04f86b51a6807ba544, type: 2}
@@ -36,6 +36,9 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: fb74179fba2d23d419bd0a385c9cbee7, type: 2}
     quantity: 8
+  worldDeliveries:
+  - item: {fileID: 11400000, guid: a54ba785cfd90ba4cab6c58983b5ca6f, type: 2}
+    quantity: 10
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 0f60eaa0308529e4d804e2e04b140998, type: 2}

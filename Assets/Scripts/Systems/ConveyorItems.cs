@@ -32,14 +32,6 @@ namespace MobileIdleBuilder
             buf.Insert(at, new ConveyorItem { ItemID = itemId, Progress = progress });
         }
 
-        /// <summary>Removes the front item. No-op on an empty segment.</summary>
-        public static void RemoveFront(EntityManager em, Entity seg)
-        {
-            if (!em.HasBuffer<ConveyorItem>(seg)) return;
-            var buf = em.GetBuffer<ConveyorItem>(seg);
-            if (buf.Length > 0) buf.RemoveAt(0);
-        }
-
         public static void Clear(EntityManager em, Entity seg)
         {
             if (em.HasBuffer<ConveyorItem>(seg)) em.GetBuffer<ConveyorItem>(seg).Clear();

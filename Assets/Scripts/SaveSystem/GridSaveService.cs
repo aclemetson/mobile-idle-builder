@@ -194,6 +194,20 @@ namespace MobileIdleBuilder
             q.SetSingleton(p);
         }
 
+        /// <summary>
+        /// Removes saved fields that belong to another world than <paramref name="worldId"/>. Fields are only ever
+        /// generated or sold in their own world, so one found elsewhere got there by mistake. Keeps ids that
+        /// <paramref name="known"/> lacks, and everything when the world is unknown. Returns how many were removed.
+        /// </summary>
+        internal static int RemoveForeignFields(List<FieldSaveData> saved, string worldId, IEnumerable<FieldSO> known)
+        {
+            if (saved == null || saved.Count == 0 || string.IsNullOrEmpty(worldId) || known == null) return 0;
+            var foreignIds = new HashSet<string>();
+            foreach (var f in known)
+                if (f != null && !WorldGate.FieldInWorld(f, worldId)) foreignIds.Add(f.id);
+            return saved.RemoveAll(s => s != null && foreignIds.Contains(s.fieldId));
+        }
+
         // ── Multi-grid migration ──────────────────────────────────────────
 
         /// <summary>
@@ -538,6 +552,14 @@ namespace MobileIdleBuilder
                 grid.conveyors?.Clear();
                 grid.splits = grid.blockedOutputs = grid.splitFilters = null;
             }
+
+            // Repair saves that another world's fields were written into (before 0.8.26, signing in on the first
+            // screen left a new game's Physics fields on the map the cloud save loaded onto).
+            var liveWorld = WorldRules.ActiveWorld(save);
+            var known     = liveWorld != null ? FindAnyObjectByType<FieldGenerator>()?.KnownFields : null;
+            int foreign   = RemoveForeignFields(grid.fields, liveWorld?.id, known);
+            if (foreign > 0)
+                GameLogger.Info($"[GridSaveService] Removed {foreign} field(s) of another world from '{liveWorld.id}'.");
 
             bool hasBuildings = grid.buildings?.Count > 0;
             bool hasConveyors = grid.conveyors?.Count > 0;

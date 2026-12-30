@@ -10,3 +10,23 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "ci"
+  # The Cloud Code server module handles currency and account deletion, so its packages are watched too.
+  - package-ecosystem: nuget
+    directory: /CloudCode/PveModule
+    schedule:
+      interval: monthly
+    groups:
+      cloudcode:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(cloudcode)"
+  # The Play API client runs next to the Play service-account key, so it is pinned with hashes.
+  - package-ecosystem: pip
+    directory: /scripts/ci/play-api
+    schedule:
+      interval: monthly
+    groups:
+      play-api:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(play-api)"

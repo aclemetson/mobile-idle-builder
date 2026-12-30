@@ -241,12 +241,12 @@ tutorial_phases: [
     entropy_note: { text: 'Entropy after phase: ~5', cls: 'reward' },
     steps: [
       { num:0, id:'intro_dialogue',             row_cls:'dialogue',  tag_type:'dialogue',
-        action:'Read Architect intro. Describes the Quantum Foundry, particles, the Lepton Field.',
+        action:'Read Architect intro. Describes the Quantum Foundry, particles, the Electron Field.',
         dlg_ref:'intro_architect · 4 lines · game paused',
         cost:{t:'neutral',v:'—'}, reward:{t:'neutral',v:'Context'},
         time:'~2 min', advance:'dialogue_complete' },
       { num:1, id:'collect_first_electron',     row_cls:'',          tag_type:'hint',
-        action:'Tap the Lepton Field to collect electrons. Only lepton field unlocked; quark field + buildings blocked.',
+        action:'Tap the Electron Field to collect electrons. Only electron field unlocked; quark field + buildings blocked.',
         dlg_ref:'first_electron_intro · 1 line · game live',
         cost:{t:'neutral',v:'Taps'}, reward:{t:'reward',v:'5 Electrons'},
         time:'~15 sec', advance:'inventory ≥ 5e' },
@@ -279,7 +279,7 @@ tutorial_phases: [
         cost:{t:'neutral',v:'—'}, reward:{t:'neutral',v:'Context'},
         time:'~1 min', advance:'dialogue_complete' },
       { num:6, id:'collect_quarks',                    row_cls:'',         tag_type:'silent',
-        action:'Tap the Quark Field to collect 5 Up Quarks and 5 Down Quarks. Lepton field + buildings blocked.',
+        action:'Tap the Quark Field to collect 5 Up Quarks and 5 Down Quarks. Electron field + buildings blocked.',
         cost:{t:'neutral',v:'Taps'}, reward:{t:'reward',v:'5× Up Quark\n5× Down Quark'},
         time:'~30 sec', advance:'inventory ≥ 5↑, 5↓' },
       { num:7, id:'direct_to_maxwells_demon_quarks',   row_cls:'dialogue', tag_type:'hint',
@@ -743,7 +743,7 @@ dialogues: [
         lines:[
           { text:'Welcome. I am The Architect — your guide through the Quantum Foundry. This facility builds matter from scratch, starting with the smallest particles in existence.', flags:['pause_game'] },
           { text:'Everything solid in the universe — planets, stars, you — began as fundamental particles. Your job is to harvest them, combine them, and build upward.', flags:['pause_game'] },
-          { text:'See that glowing blue field? That is a Lepton Field — saturated with free electrons. Every atom you will ever build needs them.', flags:['pause_game','highlight: electron_field'] },
+          { text:'See that glowing blue field? That is a Electron Field — saturated with free electrons. Every atom you will ever build needs them.', flags:['pause_game','highlight: electron_field'] },
           { text:'Tap it. Pull electrons into your inventory.', flags:['game live','highlight: electron_field','action: pulse_field'] },
         ]
       },
@@ -861,7 +861,7 @@ dialogues: [
       },
       { step_ref:'Step 21', dlg_id:'gather_hydrogen_context', step_label:'gather_for_hydrogen · on_enter · 2 lines',
         lines:[
-          { text:'Hydrogen synthesis is unlocked. To build a hydrogen atom you need a proton — which you now know how to build — and one electron from the Lepton Field.', flags:['pause_game'] },
+          { text:'Hydrogen synthesis is unlocked. To build a hydrogen atom you need a proton — which you now know how to build — and one electron from the Electron Field.', flags:['pause_game'] },
           { text:'Gather your materials: 4 Up Quarks and 2 Down Quarks to build two protons, plus 2 electrons to complete the atoms.', flags:['game live'] },
         ]
       },
@@ -872,7 +872,7 @@ dialogues: [
       },
       { step_ref:'Step 23', dlg_id:'craft_hydrogen_context', step_label:'craft_hydrogen · on_enter · 1 line',
         lines:[
-          { text:'The final step: combine a proton and an electron. The electromagnetic attraction between the positive nucleus and the negative lepton creates a stable atomic orbital. Craft your hydrogen.', flags:['pause_game'] },
+          { text:'The final step: combine a proton and an electron. The electromagnetic attraction between the positive nucleus and the negative electron creates a stable atomic orbital. Craft your hydrogen.', flags:['pause_game'] },
         ]
       },
       { step_ref:'Step 24', dlg_id:'hydrogen_crafted_dialogue', step_label:'hydrogen_crafted · on_enter · 1 line · 🎉 milestone',
@@ -1578,7 +1578,7 @@ tutorial_timing: {
   phases: [
     { label:'① Learning the Loop', color:'#1a5c8a', rate:0, steps:[
       { num:1,  id:'intro_dialogue',               read:36, act:0,  meas:5.1,  n:10, dir:'Read The Architect\'s 4-line welcome; tap to advance each line.' },
-      { num:2,  id:'collect_first_electron',       read:7,  act:8,  meas:11.7, n:8,  dir:'Tap the blue Lepton Field 5 times (1.5 s recharge per tap) to hold 5 Electrons. The quark field is locked.' },
+      { num:2,  id:'collect_first_electron',       read:7,  act:8,  meas:11.7, n:8,  dir:'Tap the blue Electron Field 5 times (1.5 s recharge per tap) to hold 5 Electrons. The quark field is locked.' },
       { num:3,  id:'direct_to_maxwells_demon',     read:9,  act:3,  meas:1.7,  n:8,  dir:'Tap the highlighted Maxwell\'s Demon to open its panel.' },
       { num:4,  id:'sell_electrons_in_demon',      read:9,  act:5,  gain:5, meas:3.6, n:8, dir:'Drag the Electrons to the deposit side until none are left (+5e).' },
       { num:5,  id:'close_demon_panel',            read:6,  act:2,  meas:3.4,  n:8,  dir:'Close the Demon panel.' },
@@ -1613,7 +1613,7 @@ tutorial_timing: {
     { label:'④ First Automation', color:'#1a5c8a', rate:0, steps:[
       { num:29, id:'intro_automation_i',           read:26, act:0,  meas:4.9,  n:4,  dir:'Read 3 lines introducing Automation I.' },
       { num:30, id:'buy_automation_i',             read:6,  act:26, cost:25, meas:26.4, n:4, gate:true, dir:'Open Research, buy Automation I (25e), wait 20 s.' },
-      { num:31, id:'place_first_building',         read:12, act:15, cost:100, meas:20.8, n:4, dir:'Open Builder, pick Harvester (100e), place it on the Lepton Field (the camera pans there), confirm.' },
+      { num:31, id:'place_first_building',         read:12, act:15, cost:100, meas:20.8, n:4, dir:'Open Builder, pick Harvester (100e), place it on the Electron Field (the camera pans there), confirm.' },
       { num:32, id:'place_conveyor',               read:24, act:20, gain:375, meas:12.2, n:2,  dir:'Menu, Builder, Conveyor Belt. Tap the glowing tile at the Harvester\'s output, then the glowing tile at the Demon\'s input, then the check and Done. Belts are free.' },
       { num:33, id:'automation_started',           read:37, act:0,  rate:0.8, meas:5.9, n:2, milestone:true, dir:'Read 3 lines (offline earnings, prestige ceiling). Electron income starts at about 0.8 e/s.' },
     ]},

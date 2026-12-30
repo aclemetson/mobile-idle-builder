@@ -20,14 +20,6 @@ namespace MobileIdleBuilder
         /// <summary>The field instance the player is currently standing near, or null.</summary>
         public FieldInstance CurrentField => _currentField;
 
-        /// <summary>Returns true if <paramref name="field"/> is within the proximity radius.</summary>
-        public bool IsInRange(FieldInstance field)
-        {
-            if (field == null) return false;
-            float sqr = (field.transform.position - transform.position).sqrMagnitude;
-            return sqr <= proximityRadius * proximityRadius;
-        }
-
         void Update()
         {
             // Read FieldGenerator's live registry every frame instead of caching a scene scan. A cached

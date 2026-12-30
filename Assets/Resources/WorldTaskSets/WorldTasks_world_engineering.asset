@@ -42,9 +42,10 @@ MonoBehaviour:
     quantities: 0200000001000000
     dialogueId: 
   - id: metal_task_4
-    displayName: Early Humans
-    description: Send the first people. They are ready to work with metal.
+    displayName: Mammals
+    description: 'Send a pair of mammals. Warm, clever and quick to learn: their
+      world is ready for metal.'
     items:
-    - {fileID: 11400000, guid: 3fbad7dfd13ee1240918f6095f859153, type: 2}
-    quantities: 01000000
+    - {fileID: 11400000, guid: 705d057edce3e174ba68df2b0c0fddd9, type: 2}
+    quantities: 02000000
     dialogueId: 

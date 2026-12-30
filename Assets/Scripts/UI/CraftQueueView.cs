@@ -18,6 +18,7 @@ namespace MobileIdleBuilder
         private readonly Label              _header;
         private readonly VisualElement      _rows;
         private VisualElement               _activeFill;
+        private (int items, int seconds, string language) _headerShown = (-1, -1, null);
 
         public VisualElement Root => _root;
 
@@ -100,10 +101,14 @@ namespace MobileIdleBuilder
             if (CraftQueue.IsEmpty(queue)) return;
 
             if (_activeFill != null)
-                _activeFill.style.width = Length.Percent(CraftQueue.ActiveProgress01(queue, now) * 100f);
+                _activeFill.style.scale = new Scale(new UnityEngine.Vector2(CraftQueue.ActiveProgress01(queue, now), 1f));   // scale skips layout
 
             int items = CraftQueue.TotalItems(queue);
-            _header.text = Loc.Ui("Crafting {0|# item|# items} · {1} left", items, FormatSeconds(CraftQueue.SecondsRemaining(queue, now)));
+            double left = CraftQueue.SecondsRemaining(queue, now);
+            var shown = (items, (int)Math.Ceiling(Math.Max(0, left)), Loc.Language);
+            if (shown == _headerShown) return;
+            _headerShown = shown;
+            _header.text = Loc.Ui("Crafting {0|# item|# items} · {1} left", items, FormatSeconds(left));
         }
 
         internal static string FormatSeconds(double seconds)

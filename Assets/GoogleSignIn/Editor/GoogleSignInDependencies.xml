@@ -1,18 +1,19 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <dependencies>
   <!-- See https://github.com/googlesamples/unity-jar-resolver#usage for
     how to configure dependencies -->
+  <!-- Android: Credential Manager, used by Assets/Plugins/Android/GoogleCredentialSignIn.java. -->
   <androidPackages>
-    <androidPackage spec="com.google.android.gms:play-services-auth:16+">
-      <androidSdkPackageIds>
-        <androidSdkPackageId>extra-google-m2repository</androidSdkPackageId>
-      </androidSdkPackageIds>
-    </androidPackage>
+    <androidPackage spec="androidx.credentials:credentials:1.6.0" />
+    <androidPackage spec="androidx.credentials:credentials-play-services-auth:1.6.0" />
+    <androidPackage spec="com.google.android.libraries.identity.googleid:googleid:1.2.1" />
   </androidPackages>
 
   <!-- iOS Cocoapod dependencies can be specified by each iosPod element. -->
   <iosPods>
-    <iosPod name="GoogleSignIn" version=">= 4.0.2" bitcodeEnabled="false"
+    <!-- Pinned: no Podfile.lock is committed, so an open range takes the newest major on every build, and
+         majors have broken GoogleSignIn.mm before. 10.1.0 is what 0.8.25 shipped with; bump on purpose. -->
+    <iosPod name="GoogleSignIn" version="10.1.0" bitcodeEnabled="false"
         minTargetSdk="6.0">
     </iosPod>
   </iosPods>

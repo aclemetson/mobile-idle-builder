@@ -9,7 +9,9 @@ namespace MobileIdleBuilder
     /// <summary>
     /// The research tree (#337): every research node, laid out inside its research block (game phase), with lines
     /// to its prerequisites. Pan by dragging (it keeps gliding after a swipe, #811), zoom by pinch or mouse wheel,
-    /// tap a node to show its card below.
+    /// tap a node to show its card below. Every node is the same square picture tile (p15, owner 2026-12-17): the
+    /// research's icon (<see cref="ResearchIcons"/>), its state as the border and a corner badge, and on an improvement
+    /// line the level as a Roman numeral. The name, description, price and time live in the details card below.
     ///
     /// Positions come from the research tree editor (docs/research-tree.html → ResearchSO.treeX/treeY). Nodes
     /// without one get the editor's own Tidy layout: blocks left to right, and inside a block one column per
@@ -17,9 +19,11 @@ namespace MobileIdleBuilder
     /// </summary>
     public class ResearchTreeView : VisualElement
     {
-        // Rows and columns leave real gutters (48px / 74px) so prerequisite lines that skip columns can run
-        // between nodes instead of under them (see Route). docs/research-tree.html's Tidy uses the same sizes.
-        public const float NodeW = 196f, NodeH = 76f, ColW = 270f, RowH = 112f, BlockGap = 90f, BandTop = 70f;
+        // Square tiles (p15): NodeSize fits five or six across a phone at the default zoom. Rows and columns leave
+        // real gutters (36px / 70px) so prerequisite lines that skip columns can run between nodes instead of under
+        // them (see Route).
+        public const float NodeSize = 100f;
+        public const float NodeW = NodeSize, NodeH = NodeSize, ColW = 170f, RowH = 136f, BlockGap = 90f, BandTop = 70f;
         const float TrackGap = 6f, LaneInset = 10f, LaneStep = 6f, CornerR = 8f;
         const float MinScale = 0.25f, MaxScale = 1.6f, DragThreshold = 10f;
 
@@ -187,7 +191,7 @@ namespace MobileIdleBuilder
         /// <paramref name="glideToFocus"/> glides there instead of jumping (a tab switch).
         /// </summary>
         public void Rebuild(IReadOnlyList<ResearchSO> research, IReadOnlyList<ResearchBlock> blocks,
-                            Func<ResearchSO, NodeState> stateOf, Func<ResearchSO, string> metaOf, string selectedId,
+                            Func<ResearchSO, NodeState> stateOf, Func<ResearchSO, int> levelOf, string selectedId,
                             string focusId = null, bool glideToFocus = false)
         {
             SelectedId = selectedId;
@@ -200,14 +204,8 @@ namespace MobileIdleBuilder
             foreach (var r in research)
             {
                 if (r == null || !_pos.TryGetValue(r.id, out var p)) continue;
-                var node = new VisualElement { userData = r, name = "rt-node-" + r.id };
-                node.AddToClassList("rt-node");
-                node.AddToClassList("rt-node--" + stateOf(r).ToString().ToLowerInvariant());
-                if (r.id == selectedId) node.AddToClassList("rt-node--selected");
-                node.style.left = p.x; node.style.top = p.y; node.style.width = NodeW; node.style.height = NodeH;
-                var name = new Label(r.DisplayName); name.AddToClassList("rt-node-name");
-                var meta = new Label(metaOf(r));     meta.AddToClassList("rt-node-meta");
-                node.Add(name); node.Add(meta);
+                var node = MakeTile(r, stateOf(r), levelOf?.Invoke(r) ?? 0, r.id == selectedId);
+                node.style.left = p.x; node.style.top = p.y;
                 _content.Add(node);
                 _nodes[r.id] = node;
                 maxX = Mathf.Max(maxX, p.x + NodeW); maxY = Mathf.Max(maxY, p.y + NodeH);
@@ -248,6 +246,52 @@ namespace MobileIdleBuilder
             _bands.style.width = maxX + 60;   _bands.style.height = maxY + 60;
             ApplyTransform();
             if (!string.IsNullOrEmpty(focusId)) FocusOn(focusId, glideToFocus);
+        }
+
+        /// <summary>
+        /// One tile: the research's picture (or its fallback glyph), a corner badge for its state (tick done, padlock
+        /// locked, clock running; none when it can start) and the improvement level. Always NodeSize square.
+        /// </summary>
+        internal static VisualElement MakeTile(ResearchSO r, NodeState state, int level, bool selected)
+        {
+            var node = new VisualElement { userData = r, name = "rt-node-" + r.id };
+            node.AddToClassList("rt-node");
+            node.AddToClassList("rt-node--" + state.ToString().ToLowerInvariant());
+            if (selected) node.AddToClassList("rt-node--selected");
+            node.style.width = NodeSize; node.style.height = NodeSize;
+
+            var pic = new VisualElement { name = "rt-node-icon", pickingMode = PickingMode.Ignore };
+            pic.AddToClassList("rt-node-icon");
+            if (r.icon != null) pic.style.backgroundImage = new StyleBackground(r.icon);
+            else
+            {
+                pic.AddToClassList("rt-node-icon--glyph");
+                pic.Add(new GlyphIcon(ResearchIcons.FallbackGlyph(r)));
+            }
+            node.Add(pic);
+
+            GlyphIcon.Kind? badge = state switch
+            {
+                NodeState.Done   => GlyphIcon.Kind.Check,
+                NodeState.Locked => GlyphIcon.Kind.Lock,
+                NodeState.Active => GlyphIcon.Kind.Clock,
+                _ => null,
+            };
+            if (badge.HasValue)
+            {
+                var b = new VisualElement { name = "rt-node-badge", pickingMode = PickingMode.Ignore };
+                b.AddToClassList("rt-node-badge");
+                b.AddToClassList("rt-node-badge--" + state.ToString().ToLowerInvariant());
+                b.Add(new GlyphIcon(badge.Value));
+                node.Add(b);
+            }
+            if (level > 0)
+            {
+                var lv = new Label(ResearchIcons.Roman(level)) { name = "rt-node-level", pickingMode = PickingMode.Ignore };
+                lv.AddToClassList("rt-node-level");
+                node.Add(lv);
+            }
+            return node;
         }
 
         /// <summary>

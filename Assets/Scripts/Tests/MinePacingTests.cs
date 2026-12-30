@@ -84,7 +84,7 @@ namespace MobileIdleBuilder.Tests
             }
             Assert.AreEqual(55, Qty("metal_task_1", "protein"));
             Assert.AreEqual(10, Qty("metal_task_2", "prokaryotic_cell"));
-            Assert.AreEqual(1, Qty("metal_task_4", "early_humans"), "the Biology capstone");
+            Assert.AreEqual(2, Qty("metal_task_4", "mammal"), "Engineering opens at Mammals (2026-12-17)");
         }
 
         [System.Serializable] class StagesRoot { public WorldTasks[] more_world_tasks; }

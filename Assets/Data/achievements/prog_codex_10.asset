@@ -14,13 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: prog_codex_10
   displayName: Field Notes
-  description: Unlock 10 codex entries.
+  description: Unlock 50 codex entries.
   icon: {fileID: 0}
   isHidden: 0
   category: 0
   triggerType: 6
   triggerTargetId: 
-  triggerQuantity: 10
+  triggerQuantity: 50
+  lastRunShare: 0
+  optionalForBonus: 0
+  line: codex
+  stage: 2
   rewards: []
   paidCurrencyReward: 10
   prestigeCurrencyReward: 0

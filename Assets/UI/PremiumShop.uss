@@ -74,12 +74,15 @@
     color: var(--color-text-secondary);
     font-size: var(--font-size-xs);
     margin-bottom: var(--spacing-sm);
+    padding: 0 var(--spacing-sm);
+    white-space: normal;
     -unity-font-style: italic;
 }
 
 /* ---- Tier list ---- */
 .shop-tier-list {
     flex-grow: 1;
+    padding: 0 var(--spacing-sm);
 }
 
 /* ---- Tier card ---- */
@@ -132,6 +135,7 @@
     color: var(--color-text-secondary);
     font-size: var(--font-size-xs);
     margin-bottom: var(--spacing-xs);
+    white-space: normal;   /* the Ad-Free text ran off the card */
 }
 
 .shop-tier-card__footer {
@@ -152,6 +156,7 @@
 
 /* ---- Buy button ---- */
 .shop-buy-btn {
+    min-height: 44px;
     padding: 6px var(--spacing-md);
     background-color: rgba(255, 215, 0, 0.15);
     border-width: 1px;

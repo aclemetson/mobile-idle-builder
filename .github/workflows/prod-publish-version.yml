@@ -88,6 +88,7 @@ jobs:
 
       - name: Retire packs for builds below the minimum
         if: inputs.minimum != '' && inputs.dry_run != true
+        shell: bash   # turns on pipefail, so a script failure is not hidden by tee
         run: |
           curl -fsS -u "$UGS_SERVICE_KEY_ID:$UGS_SERVICE_SECRET" \
             "https://services.api.unity.com/remote-config/v1/projects/$UGS_PROJECT_ID/environments/$ENV_ID/configs" \

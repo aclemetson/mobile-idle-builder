@@ -1,6 +1,6 @@
 # Feature: Lime Cycle + Acids and Bases (uses for the mined salts)
 
-**Status:** built 2026-12-08 on `feat/chem-lime-cycle` (stacked on #875): `scripts/chemistry_salts.py` writes everything below; Spanish, belt visuals and tests (`ChemistrySaltsTests`) done. Not yet played in the Editor or on device; prestige plan measured (+1%, see "Path to Biology hook"). Owner approved the full scope 2026-12-08. Schedule row `c11` in `docs/launch-schedule.html`.
+**Status:** merged 2026-12-09 (#885), built 2026-12-08: `scripts/chemistry_salts.py` writes everything below; Spanish, belt visuals and tests (`ChemistrySaltsTests`) done. Not yet played in the Editor or on device; prestige plan measured (+1%, see "Path to Biology hook"). Owner approved the full scope 2026-12-08. Schedule row `c13` in `docs/launch-schedule.html`.
 **Size:** M (2 PRs: data + parser, then hook/pacing/text/visuals; or one PR if it stays small).
 **Required reading:** `architecture.md`, `chemistry-biology.md` (Life chemistry, Streams, Storage loops, Cycles), `tasks/feature-chem-cycles.md` (Pricing model), `data-pipeline.md`, `economy-balance.md`, `testing.md`. For belt looks and icons: `visual-design.md` (ionic minerals). Do not re-explore the stream or cycle code; those docs describe it.
 
@@ -88,7 +88,7 @@ This puts `lime_cycle` + `acids_and_bases` on the path to Biology. Rerun `script
 ## Look and text
 
 - Belt visuals: ionic ones (quicklime, slaked lime, the calcium salts, sodium sulfate, saltpeter, sal ammoniac) as ionic contact clusters, like halite/sylvite/limestone (`visual-design.md`, bond order 0); HCl as a small molecule from PubChem through `scripts/belt_items/build_molecules.py` / `molecules_extra.json`. Icons: MobileIdleBuilder > Generate Molecule Icons.
-- Spanish alongside English for every item name, codex entry, research card, dialogue and the stage description (`feature-localization.md`; apply only the keys you translated, then diff `es.json`).
+- Spanish alongside English for every item name, codex entry, research card, dialogue and the stage description (`archive/feature-localization.md`; apply only the keys you translated, then diff `es.json`).
 
 ## Verification
 

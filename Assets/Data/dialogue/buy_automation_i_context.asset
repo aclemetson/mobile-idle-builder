@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Automation I. Purchase it and place your first Harvester.
+    text: 'Automation I unlocks the Harvester: a collector that gathers particles
+      on its own, no tapping required. Purchase it.'
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

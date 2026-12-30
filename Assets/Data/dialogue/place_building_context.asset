@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Open the Build menu and place a Harvester on the lepton field. It will
+    text: Open the Build menu and place a Harvester on the electron field. It will
       collect electrons automatically creating a steady supply of them for hydrogen
       later.
     portrait: {fileID: 0}

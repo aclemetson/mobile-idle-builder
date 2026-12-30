@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 
 namespace MobileIdleBuilder
 {
@@ -37,13 +36,16 @@ namespace MobileIdleBuilder
 
         // Flat grants: prestige currency persists across runs (permanent power, not a time-skip),
         // so a fixed amount is clearer than a net-worth percentage. Bigger tiers give better value.
+        // About 10 crystals each at best (2026-12-17). An active hour earns about 23 of them, so 150 crystals
+        // (1 skip-hour) is about 6.4 each; the rest pays for getting past research gates early. At the old
+        // 2.4 each, buying them beat every time-skip by more than double.
         // loc:begin
         public static readonly PrestigeCurrencyTier[] PrestigeCurrencyTiers =
         {
-            new PrestigeCurrencyTier("Residue",    500,   50),
-            new PrestigeCurrencyTier("Fragment",   900,   150),
-            new PrestigeCurrencyTier("Cache",      1900,  500),
-            new PrestigeCurrencyTier("Reservoir",  3600,  1500),
+            new PrestigeCurrencyTier("Residue",    600,   50),
+            new PrestigeCurrencyTier("Fragment",   1700,  150),
+            new PrestigeCurrencyTier("Cache",      5300,  500),
+            new PrestigeCurrencyTier("Reservoir",  15000, 1500),
         };
         // loc:end
 
@@ -76,18 +78,14 @@ namespace MobileIdleBuilder
         /// <summary>Returns new expiry: extends existing boost, or sets fresh expiry.</summary>
         public static string CalcSpeedBoostExpiry(string currentExpiryUtc, TimeSpan duration)
         {
-            DateTime baseline = IsBoostActive(currentExpiryUtc)
-                ? DateTime.Parse(currentExpiryUtc, null, DateTimeStyles.RoundtripKind)
-                : GameClock.UtcNow;
+            DateTime now = GameClock.UtcNow;
+            DateTime baseline = TimeStamps.TryParseUtc(currentExpiryUtc, out var expiry) && now < expiry ? expiry : now;
             return (baseline + duration).ToString("O");
         }
 
         public static bool IsBoostActive(string expiryUtc)
         {
-            if (string.IsNullOrEmpty(expiryUtc)) return false;
-            if (!DateTime.TryParse(expiryUtc, null, DateTimeStyles.RoundtripKind, out var expiry))
-                return false;
-            return GameClock.UtcNow < expiry;
+            return TimeStamps.TryParseUtc(expiryUtc, out var expiry) && GameClock.UtcNow < expiry;
         }
 
         public static float GetSpeedBoostMultiplier(string expiryUtc)

@@ -43,7 +43,6 @@ namespace MobileIdleBuilder
         public void SetMusicVolume(float v)          { _current.musicVolume         = v; Apply(); Save(); }
         public void SetGraphicsQuality(int quality)  { _current.graphicsQuality     = quality; Apply(); Save(); }
         public void SetNotifications(bool enabled)   { _current.notificationsEnabled = enabled; Save(); }
-        public void MarkNotificationPromptShown()    => SetNotificationPromptShown(true);
         public void SetNotificationPromptShown(bool shown) { _current.notificationPromptShown = shown; Save(); }
 
         /// <summary>Records an answer to the notification opt-in card (see <see cref="NotificationAskPolicy"/>).</summary>
@@ -100,10 +99,22 @@ namespace MobileIdleBuilder
         {
             AudioListener.volume = _current.masterVolume;
             ColorBlindPalette.Enabled = _current.colorBlindMode;
-            // The project has fewer quality levels than the 0-2 the settings model assumes (default 2 is
-            // out of range): leave the platform default alone rather than forcing another level.
-            if (_current.graphicsQuality >= 0 && _current.graphicsQuality < QualitySettings.names.Length)
-                QualitySettings.SetQualityLevel(_current.graphicsQuality, applyExpensiveChanges: false);
+            ApplyGraphicsQuality(_current.graphicsQuality);
+        }
+
+        /// <summary>
+        /// The phone quality level (Project Settings > Quality) behind each step of Settings > Graphics: 0 Low, 1 Medium, 2 High.
+        /// Found by name, because the index depends on which levels a platform's build includes.
+        /// </summary>
+        internal static readonly string[] GraphicsLevels = { "Mobile Low", "Mobile Medium", "Mobile" };
+
+        static void ApplyGraphicsQuality(int step)
+        {
+            if (step < 0 || step >= GraphicsLevels.Length) return;
+            int level = Array.IndexOf(QualitySettings.names, GraphicsLevels[step]);
+            // A desktop build has none of the phone levels: it keeps its own.
+            if (level >= 0 && level != QualitySettings.GetQualityLevel())
+                QualitySettings.SetQualityLevel(level, applyExpensiveChanges: false);
         }
 
         void Save()

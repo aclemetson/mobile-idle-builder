@@ -177,6 +177,7 @@ namespace MobileIdleBuilder
             if (Split(path, out var list, out var key, out var rest))
             {
                 if (list == "deliveries" && rest == "quantity") return Ingredient(r.deliveries, key);
+                if (list == "world_deliveries" && rest == "quantity") return Ingredient(r.worldDeliveries, key);
                 if (list == "effects" && rest == "value" && r.effects != null
                     && Enum.TryParse<ResearchEffectType>(key, true, out var type))
                 {

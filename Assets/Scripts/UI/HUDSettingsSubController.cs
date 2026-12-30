@@ -17,6 +17,8 @@ namespace MobileIdleBuilder
         // Tabs (menu rethink 2026-12-10): General / Audio / Accessibility / Account, MenuTabs naming.
         internal const string TabPrefix = "settings";
         internal static readonly string[] Tabs = { "general", "audio", "accessibility", "account" };
+        // Plus the one TelemetryCheckPanel adds in dev and QA builds; absent elsewhere, so lookups must allow null.
+        private static readonly string[] AllTabs = { "general", "audio", "accessibility", "account", TelemetryCheckPanel.Tab };
         private VisualElement _tabBar;
         private readonly System.Collections.Generic.Dictionary<string, VisualElement> _pages = new();
         private string _tab = "general";
@@ -57,15 +59,18 @@ namespace MobileIdleBuilder
         private Button _btnPrivacyPolicy;
         private Button _btnDiscord;
         private Button _btnReportBug;
+        private Button _btnTesterPage;
         private Label  _versionLabel;
 
         private Label  _accountLabel;
         private Button _btnGoogleSignIn;
         private Button _btnAppleSignIn;
         private Button _btnPlayerName;
+        private Button _btnSignOut;
         private Button _btnDeleteAccount;
         private bool   _deleting;
         private bool   _signingIn;
+        private bool   _signingOut;
         private string _accountStatus;   // result of the last Settings sign-in, shown under the account
 
         // Redeem Code (#569)
@@ -118,9 +123,11 @@ namespace MobileIdleBuilder
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        -= OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              -= OnDiscord;
             if (_btnReportBug        != null) _btnReportBug.clicked            -= OnReportBug;
+            if (_btnTesterPage       != null) _btnTesterPage.clicked           -= OnTesterPage;
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         -= OnGoogleSignIn;
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          -= OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           -= OnPlayerName;
+            if (_btnSignOut          != null) _btnSignOut.clicked              -= OnSignOut;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        -= OnDeleteAccount;
             if (_btnRedeem           != null) _btnRedeem.clicked               -= OnRedeem;
             PlayerNameService.OnNameChanged -= OnNameChanged;
@@ -177,6 +184,8 @@ namespace MobileIdleBuilder
             _btnDiscord           = root.Q<Button>("btn-discord");
             _btnReportBug         = root.Q<Button>("btn-report-bug");
             _btnReportBug?.EnableInClassList("hidden", !FeatureFlags.IsQaBuild);
+            _btnTesterPage        = root.Q<Button>("btn-tester-page");
+            _btnTesterPage?.EnableInClassList("hidden", !TesterPage.Available(FeatureFlags.IsTestBuild, FeatureFlags.TesterLinkUrl));
             _versionLabel         = root.Q<Label>("settings-version");
             _accountLabel         = root.Q<Label>("settings-account");
             _btnGoogleSignIn      = root.Q<Button>("btn-google-sign-in");
@@ -184,6 +193,7 @@ namespace MobileIdleBuilder
             SignInButtonStyle.Apply(_btnGoogleSignIn, AccountProvider.Google);
             SignInButtonStyle.Apply(_btnAppleSignIn, AccountProvider.Apple);
             _btnPlayerName        = root.Q<Button>("btn-player-name");
+            _btnSignOut           = root.Q<Button>("btn-sign-out");
             _btnDeleteAccount     = root.Q<Button>("btn-delete-account");
             _redeemNote           = root.Q<Label>("redeem-note");
             _redeemRow            = root.Q<VisualElement>("redeem-row");
@@ -195,7 +205,10 @@ namespace MobileIdleBuilder
 
             _tabBar = root.Q("settings-tabs");
             _pages.Clear();
-            foreach (var t in Tabs)
+            if (FeatureFlags.IsTestBuild)   // dev and QA only: players never get the tab
+                TelemetryCheckPanel.AddTo(root, new TelemetryCheck(new UnityWebStudioTransport(),
+                    FeatureFlags.AnalyticsStudioUrl, TelemetryService.PlayerToken));
+            foreach (var t in AllTabs)
             {
                 var page = root.Q(MenuTabs.PageName(TabPrefix, t));
                 if (page != null) _pages[t] = page;
@@ -214,13 +227,14 @@ namespace MobileIdleBuilder
             "audio"         => Loc.Ui("Audio"),
             "accessibility" => Loc.Ui("Accessibility"),
             "account"       => Loc.Ui("Account"),
+            TelemetryCheckPanel.Tab => "Telemetry",   // test builds only, not translated
             _               => Loc.Ui("General"),
         };
 
         private void LabelTabs()
         {
             if (_tabBar == null) return;
-            foreach (var t in Tabs)
+            foreach (var t in AllTabs)
             {
                 var btn = _tabBar.Q<Button>(MenuTabs.TabButtonName(TabPrefix, t));
                 if (btn != null) btn.text = TabLabel(t);
@@ -267,9 +281,11 @@ namespace MobileIdleBuilder
             if (_btnPrivacyPolicy    != null) _btnPrivacyPolicy.clicked        += OnPrivacyPolicy;
             if (_btnDiscord          != null) _btnDiscord.clicked              += OnDiscord;
             if (_btnReportBug        != null) _btnReportBug.clicked            += OnReportBug;
+            if (_btnTesterPage       != null) _btnTesterPage.clicked           += OnTesterPage;
             if (_btnGoogleSignIn     != null) _btnGoogleSignIn.clicked         += OnGoogleSignIn;
             if (_btnAppleSignIn      != null) _btnAppleSignIn.clicked          += OnAppleSignIn;
             if (_btnPlayerName       != null) _btnPlayerName.clicked           += OnPlayerName;
+            if (_btnSignOut          != null) _btnSignOut.clicked              += OnSignOut;
             if (_btnDeleteAccount    != null) _btnDeleteAccount.clicked        += OnDeleteAccount;
             if (_btnRedeem           != null) _btnRedeem.clicked               += OnRedeem;
             PlayerNameService.OnNameChanged += OnNameChanged;
@@ -443,7 +459,7 @@ namespace MobileIdleBuilder
             SetQualityActive(_btnQualityHigh,   level == 2);
         }
 
-        private static void SetQualityActive(Button btn, bool active)
+        internal static void SetQualityActive(Button btn, bool active)
         {
             if (btn == null) return;
             if (active) btn.AddToClassList("quality-btn--active");
@@ -503,9 +519,15 @@ namespace MobileIdleBuilder
                 SignInButtonStyle.SetText(_btnAppleSignIn, _signingIn ? Loc.Ui("Signing in...") : SignInButtonStyle.Title(AccountProvider.Apple));
             }
             if (_btnPlayerName != null) _btnPlayerName.text = PlayerNameButtonText(PlayerNameService.Current);
+            if (_btnSignOut != null)
+            {
+                HUDController.SetElementVisible(_btnSignOut, CanSignOut(kind, AccountSuspension.IsSuspended));
+                _btnSignOut.SetEnabled(!_signingOut && !_deleting && !_signingIn);
+                _btnSignOut.text = _signingOut ? Loc.Ui("Signing out...") : Loc.Ui("Sign out");
+            }
             if (_btnDeleteAccount != null)
             {
-                _btnDeleteAccount.SetEnabled(!_deleting && !_signingIn);
+                _btnDeleteAccount.SetEnabled(!_deleting && !_signingIn && !_signingOut);
                 _btnDeleteAccount.text = _deleting ? Loc.Ui("Deleting account...") : Loc.Ui("Delete account");
             }
             RefreshRedeem(kind);
@@ -527,7 +549,7 @@ namespace MobileIdleBuilder
             }
             if (_btnRedeem != null)
             {
-                _btnRedeem.SetEnabled(can && !RedeemCodeService.Busy && !_signingIn && !_deleting);
+                _btnRedeem.SetEnabled(can && !RedeemCodeService.Busy && !_signingIn && !_deleting && !_signingOut);
                 _btnRedeem.text = RedeemCodeService.Busy ? Loc.Ui("Checking...") : Loc.Ui("Redeem");
             }
             if (_redeemResult != null)
@@ -554,6 +576,37 @@ namespace MobileIdleBuilder
 
         /// <summary>The account row's status line while the account is suspended (AccountSuspension).</summary>
         internal static string SuspendedLine => Loc.Ui("Account suspended: cloud saves and tournaments are off. Progress is saved on this device.");
+
+        // ── Sign out ──────────────────────────────────────────────────────────
+
+        /// <summary>
+        /// Not for guests: nothing could bring a guest's save back. Not while suspended: the save can't reach the cloud.
+        /// </summary>
+        internal static bool CanSignOut(CloudAccountKind kind, bool suspended) =>
+            SaveSync.IsSignedInAccount(kind) && !suspended;
+
+        internal static string SignOutMessage =>
+            Loc.Ui("Your progress is saved to your account and removed from this device. Sign in with the same account to get it back.");
+
+        private void OnSignOut()
+        {
+            if (_signingOut || _deleting || _signingIn) return;
+            ConfirmPrompt.Show(Loc.Ui("Sign out?"), SignOutMessage, Loc.Ui("Sign out"), RunSignOut, destructive: false);
+        }
+
+        private void RunSignOut()
+        {
+            if (SaveManager.Instance == null) return;
+            _signingOut = true;
+            _accountStatus = null;
+            RefreshAccount();
+            SaveManager.Instance.StartCoroutine(SaveManager.Instance.SignOutFromSettings(error =>
+            {
+                _signingOut = false;
+                _accountStatus = error;
+                if (this != null) RefreshAccount();
+            }));
+        }
 
         // ── Delete account (store requirement) ───────────────────────────────
 
@@ -685,16 +738,38 @@ namespace MobileIdleBuilder
         }
 
         /// <summary>
-        /// QA builds (f6): copies the build details to the clipboard, then opens the testers' bug forum
-        /// (<c>links.bugReportUrl</c>) so the tester pastes them into the report.
+        /// Test builds: the tester page on the studio site (checklist, bug, idea and survey forms), opened at the
+        /// checklist. Without an answer from the site it falls back to the bug forum.
+        /// </summary>
+        private void OnTesterPage()
+        {
+            TesterPage.Open(TesterPage.Checklist, SaveManager.Instance?.Current?.createdUtc, ReportBugInForum);
+            TelemetryService.Instance?.RecordFeedbackOpened("settings_tester_page");
+        }
+
+        /// <summary>
+        /// QA builds (f6): the bug form on the tester page, which already knows the build, player and device. When the
+        /// site can't be reached (or test builds have no tester link), the testers' bug forum as before.
         /// </summary>
         private void OnReportBug()
+        {
+            TelemetryService.Instance?.RecordFeedbackOpened("settings_bug_report");
+            if (TesterPage.Available(FeatureFlags.IsTestBuild, FeatureFlags.TesterLinkUrl))
+                TesterPage.Open(TesterPage.Bug, SaveManager.Instance?.Current?.createdUtc, ReportBugInForum);
+            else
+                ReportBugInForum();
+        }
+
+        /// <summary>
+        /// Copies the build details to the clipboard, then opens the testers' bug forum (<c>links.bugReportUrl</c>) so
+        /// the tester pastes them into the report.
+        /// </summary>
+        private void ReportBugInForum()
         {
             string playerId = SaveManager.Instance?.Current?.playerId;
             string device   = $"{SystemInfo.deviceModel} / {SystemInfo.operatingSystem}";
             GUIUtility.systemCopyBuffer = BugReportDetails(Application.version, UgsEnvironment.Name, playerId, device);
             Application.OpenURL(FeatureFlags.BugReportUrl);
-            TelemetryService.Instance?.RecordFeedbackOpened("settings_bug_report");
         }
 
         /// <summary>The build details a QA bug report starts with (pasted from the clipboard).</summary>

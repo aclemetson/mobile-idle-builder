@@ -15,7 +15,7 @@ MonoBehaviour:
   id: metamaterials
   displayName: Metamaterials
   description: 'Metamaterials: Metamaterial.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 767f2d052129c574187b720698a3218f, type: 3}
   branch: 2
   prerequisites:
   - {fileID: 11400000, guid: 0350dd279371d6c42b78f4a0a4e9f284, type: 2}
@@ -40,6 +40,9 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: 4961c6c0e8079244ebf14e548d2f054f, type: 2}
     quantity: 7
+  worldDeliveries:
+  - item: {fileID: 11400000, guid: 645e50d6505ef684bb44d92ee861a907, type: 2}
+    quantity: 10
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: baa79aaa0a014ce4189cb696387a0deb, type: 2}

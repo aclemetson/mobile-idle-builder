@@ -45,7 +45,7 @@ namespace MobileIdleBuilder
                     try { handler.DynamicInvoke(); }
                     catch (Exception ex)
                     {
-                        Debug.LogError($"[SceneLoader] OnTransitionComplete subscriber threw: {ex.Message}\n{ex.StackTrace}");
+                        GameLogger.Error($"[SceneLoader] OnTransitionComplete subscriber threw: {ex.Message}\n{ex.StackTrace}");
                     }
                 }
                 OnTransitionComplete = null;

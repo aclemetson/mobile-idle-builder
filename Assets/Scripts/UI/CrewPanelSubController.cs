@@ -27,6 +27,7 @@ namespace MobileIdleBuilder
         CrewView      _view;
         bool          _showJobs => _view == CrewView.Jobs;
         float         _nextJobs;
+        string        _jobsShown;   // the Jobs view on screen (CrewJobView.Model.Key + sub-tab + width)
         Label         _money, _payroll, _net, _beds, _banner;
         PaydayWheel   _wheel;
         float         _nextPoll;
@@ -130,7 +131,7 @@ namespace MobileIdleBuilder
             if (!live || _panel == null || _panel.ClassListContains("hidden")) return;
 
             RefreshHeader();
-            if (_showJobs && Time.unscaledTime >= _nextJobs) { RefreshJobs(); BuildSubTabs(); }
+            if (_showJobs && Time.unscaledTime >= _nextJobs && RefreshJobs(onlyIfChanged: true)) BuildSubTabs();
             string key = Key();
             if ((_dirty || key != _shown) && !ListTapRouter.GestureInProgress) Refresh();
         }
@@ -176,16 +177,22 @@ namespace MobileIdleBuilder
             _tabRoutes?.EnableInClassList("crew-tab--on", _view == CrewView.Routes);
         }
 
-        /// <summary>Rebuilds the Jobs view (once a second while open): summary, waiting needs, hauls under way.</summary>
-        void RefreshJobs()
+        /// <summary>
+        /// Rebuilds the Jobs view: summary, waiting needs, hauls under way. Checked once a second while open, when it
+        /// rebuilds only if something it shows changed. Returns whether it did.
+        /// </summary>
+        bool RefreshJobs(bool onlyIfChanged = false)
         {
             _nextJobs = Time.unscaledTime + 1f;
-            if (_jobsList == null || _svc == null || !_svc.IsLive) return;
+            if (_jobsList == null || _svc == null || !_svc.IsLive) return false;
             var m = _svc.BuildJobView();
             var offset = _jobsList.scrollOffset;
             string sub = _sub.TryGetValue(CrewView.Jobs, out var js) ? js : CrewMenu.All;
+            string key = $"{m?.Key()}|{sub}|{_jobsList.layout.width:0}";
+            if (onlyIfChanged && key == _jobsShown) return false;
+            _jobsShown = key;
             _jobsList.Clear();
-            if (m == null) { _jobsList.Add(Hint(Loc.Ui("No transporters at work yet."))); return; }
+            if (m == null) { _jobsList.Add(Hint(Loc.Ui("No transporters at work yet."))); return true; }
 
             var summary = Hint(m.Summary);
             summary.RemoveFromClassList("crew-hint");
@@ -240,6 +247,7 @@ namespace MobileIdleBuilder
             }
             LayOutGrids(_jobsList);
             _jobsList.scrollOffset = offset;
+            return true;
         }
 
         static VisualElement JobCard(int ecsItem, string title)

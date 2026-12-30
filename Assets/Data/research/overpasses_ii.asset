@@ -15,7 +15,7 @@ MonoBehaviour:
   id: overpasses_ii
   displayName: Overpasses II
   description: Overpasses cross up to 6 tiles.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 812bffa2f9844290a7e95be94477389a, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: 2c81d4a27103bdb4a9e076e504fba132, type: 2}
@@ -36,6 +36,7 @@ MonoBehaviour:
   - type: 3
     value: 2
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []

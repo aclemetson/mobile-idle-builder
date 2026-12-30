@@ -36,6 +36,7 @@ jobs:
         with:
           sparse-checkout: |
             scripts/store
+            scripts/ci/play-api
           persist-credentials: false
 
       - name: Fetch the listing images from the press kit
@@ -47,7 +48,7 @@ jobs:
           curl -fsSL --retry 3 -o docs/store/feature-graphic.png "$PRESS_KIT/feature-graphic.png"
 
       - name: Install the Play API client
-        run: python3 -m pip install --quiet google-api-python-client==2.187.0 google-auth==2.43.0
+        run: python3 -m pip install --quiet --require-hashes -r scripts/ci/play-api/requirements.txt
 
       - name: Upload
         env:

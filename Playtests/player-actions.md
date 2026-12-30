@@ -22,8 +22,8 @@ Element names in `code` are the `GameHUD.uxml` names for `playtest_input tap_ele
 |---|---|
 | Collect from a field | `playtest_input collect target=<field id> count=N`. Each tile has a cooldown (`grid.fields[].cooldownLeft`) |
 | Quark field | Gives Up and Down Quarks in equal amounts |
-| Lepton field | Gives Electrons |
-| Buy a new field | Build menu, after Field Synthesis. A quark pair costs 300e, then 3,000e, then 30,000e (x10 each); a lepton field costs 200e, then 2,000e |
+| Electron field | Gives Electrons |
+| Buy a new field | Build menu, after Field Synthesis. A quark pair costs 300e, then 3,000e, then 30,000e (x10 each); an electron field costs 200e, then 2,000e |
 
 A tap on a blocked target shows a message ("Collect electrons first!"). That message tells you what
 the step wants.
@@ -63,7 +63,7 @@ Heavier items (Helium-4 and up) need a building, not the recipe panel.
 | Start | Research panel, tap the node. It costs entropy up front, then a real-time timer runs |
 | One at a time | The lab is busy until the timer finishes |
 | Wait it out | `playtest_control time_scale` (10x or less on benchmark runs) and `wait` |
-| Tutorial costs | Recombination I 100e / 10 s, Hydrogen Synthesis 50e / 15 s, Automation I 25e / 20 s, Field Synthesis 250e / 20 s, Nucleosynthesis 500e / 30 s |
+| Tutorial costs | Recombination I 100e / 5 s, Hydrogen Synthesis 50e / 15 s, Automation I 25e / 5 s, Field Synthesis 250e / 20 s, Nucleosynthesis 500e / 30 s |
 
 Skipping a timer costs crystals, so it's not allowed in no-crystal briefs.
 

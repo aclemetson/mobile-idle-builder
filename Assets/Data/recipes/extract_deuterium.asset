@@ -44,7 +44,7 @@ MonoBehaviour:
   requiredResearch: {fileID: 11400000, guid: 92c7c7f074a4a1f42957690f04be32e7, type: 2}
   unlocksResearch: {fileID: 0}
   isSimplified: 1
-  simplificationNote: 'Quarks bind into a proton and a neutron, a lepton field adds
-    the electron: Deuterium in one step.'
+  simplificationNote: 'Quarks bind into a proton and a neutron, an electron field
+    adds the electron: Deuterium in one step.'
   heat: 0
   loopEntropy: 0

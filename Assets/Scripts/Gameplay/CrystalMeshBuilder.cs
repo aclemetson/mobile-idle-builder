@@ -24,6 +24,9 @@ namespace MobileIdleBuilder
         /// <summary>Crystals added while this is off never grow, sway or rise (the crust round a building).</summary>
         public bool Moving = true;
 
+        /// <summary>Crystals added while this is on are left out, with every other crystal staying exactly as it was.</summary>
+        public bool Hidden;
+
         public CrystalMeshBuilder(int seed) => _rng = new System.Random(seed);
 
         public float Range(float a, float b) => a + (b - a) * (float)_rng.NextDouble();
@@ -137,6 +140,7 @@ namespace MobileIdleBuilder
 
         void Face(params Vector3[] p)
         {
+            if (Hidden) return;
             var middle = Vector3.zero;
             foreach (var q in p) middle += q / p.Length;
             var normal = Vector3.Cross(p[1] - p[0], p[p.Length - 1] - p[0]).normalized;

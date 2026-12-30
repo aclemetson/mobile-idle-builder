@@ -368,6 +368,7 @@ namespace MobileIdleBuilder
             _isSingle  = true;
             _singleDir = OutputDirection.North;
             gridRenderer.ClearConveyorGhost();
+            conveyorVisualizer?.ClearPathPreview();
             ClearHover();
             conveyorVisualizer?.ShowSinglePreview(_trace.Start.x, _trace.Start.y, (int)_singleDir);
             RefreshPreviewSeams();
@@ -419,6 +420,11 @@ namespace MobileIdleBuilder
                 gridRenderer.PaintConveyorNodes(_trace.Nodes);
                 if (pulseLast) gridRenderer.PulseConveyorEndpoint(_trace.Last.x, _trace.Last.y);
             }
+            // The route as real belt pieces over the tint, so the player sees the belt before ✓.
+            if (_trace.HasStart && !_isSingle && !IsDestroyMode)
+                conveyorVisualizer?.ShowPathPreview(_trace.Path(), IsConveyorCell);
+            else
+                conveyorVisualizer?.ClearPathPreview();
             SetHasCandidate(_isSingle || _trace.SegmentCount > 0);
             RefreshPreviewSeams();
             OnTraceChanged?.Invoke();
@@ -542,6 +548,7 @@ namespace MobileIdleBuilder
             RaiseNext = false;
             gridRenderer.ClearConveyorGhost();
             conveyorVisualizer?.ClearPreviewSeams();
+            conveyorVisualizer?.ClearPathPreview();
             ClearHover();
             SetHasCandidate(false);
             SetHasStart(false);

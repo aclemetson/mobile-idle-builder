@@ -1,6 +1,6 @@
 # Feature: Redeem codes (#569)
 
-**Status:** built 2026-12-06 on `feat/569-redeem-codes`, target `integration/2026-12-05d`. Pending: module deploy per
+**Status:** merged 2026-12-06 (#760), on develop. Pending: module deploy per
 environment, the `ops-redeem-codes` service account, the server sign-in check confirmed in the logs, a phone check.
 
 **As built (differs from the plan below):** the once-per-account record is the code's own key (`redeemedBy`, checked

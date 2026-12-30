@@ -17,10 +17,12 @@ namespace MobileIdleBuilder.PlayModeTests
         string _backup;
 
         GameObject _go;
+        int        _quality;   // the Editor's own level: setting a quality changes it
 
         [SetUp]
         public void SetUp()
         {
+            _quality      = QualitySettings.GetQualityLevel();
             _settingsPath = Path.Combine(LocalSaveService.SaveDirectory, "settings.json");
             _backup       = File.Exists(_settingsPath) ? File.ReadAllText(_settingsPath) : null;
             if (File.Exists(_settingsPath)) File.Delete(_settingsPath);
@@ -35,6 +37,7 @@ namespace MobileIdleBuilder.PlayModeTests
                 _go = null;
             }
 
+            QualitySettings.SetQualityLevel(_quality, false);
             if (File.Exists(_settingsPath)) File.Delete(_settingsPath);
             if (_backup != null) File.WriteAllText(_settingsPath, _backup);
         }
@@ -103,6 +106,18 @@ namespace MobileIdleBuilder.PlayModeTests
             { var svc = _go.AddComponent<SettingsService>(); RunAwake(svc); }
 
             Assert.AreEqual(0, SettingsService.Instance.Current.graphicsQuality);
+        }
+
+        [TestCase(0, "Mobile Low")]
+        [TestCase(1, "Mobile Medium")]
+        [TestCase(2, "Mobile")]
+        public void SetGraphicsQuality_SwitchesTheQualityLevel(int step, string level)
+        {
+            _go = new GameObject("SettingsService");
+            { var svc = _go.AddComponent<SettingsService>(); RunAwake(svc); }
+
+            SettingsService.Instance.SetGraphicsQuality(step);
+            Assert.AreEqual(level, QualitySettings.names[QualitySettings.GetQualityLevel()]);
         }
 
         [Test]

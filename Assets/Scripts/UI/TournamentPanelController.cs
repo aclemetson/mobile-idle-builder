@@ -511,9 +511,15 @@ namespace MobileIdleBuilder
                     d.headline = Loc.Ui("Locked");
                     d.info = Loc.Ui("Finish the Chemistry tutorial to unlock weekly tournaments.");
                     break;
+                case TournamentPanelState.Loading:
+                    d.headline = Loc.Ui("Contacting the tournament server...");
+                    break;
                 case TournamentPanelState.Offline:
                     d.headline = status?.error == PveErrors.Suspended ? AccountSuspension.Title : Loc.Ui("Can't reach the tournament server");
-                    d.info = TournamentRules.ErrorText(status?.error ?? "network:");
+                    // The headline already says the server is out of reach: say what to do, not the same again.
+                    d.info = status?.error == null || status.error.StartsWith("network:")
+                        ? Loc.Ui("Check your connection, then tap Refresh.")
+                        : TournamentRules.ErrorText(status.error);
                     break;
                 case TournamentPanelState.Waiting:
                     d.headline = Loc.Ui("{0} league", league);

@@ -146,11 +146,19 @@ namespace MobileIdleBuilder
             _seenFetchCount = FeatureFlagService.Instance?.FetchCount ?? 0;
 
             string notes = FeatureFlags.WhatsNewNotes, notesVersion = FeatureFlags.WhatsNewVersion;
+            bool newPlayer = !(save?.tutorial.hasCompletedFirstRun ?? false);
             var whatsNew = WhatsNew.Decide(Application.version, notesVersion, notes, save?.lastSeenWhatsNewHash,
-                                           newPlayer: !(save?.tutorial.hasCompletedFirstRun ?? false));
+                                           newPlayer: newPlayer);
             // A pack notice waits until that pack is running (#766); unseen, it is asked again next launch.
-            bool dataChanged = GameUpdateNotice.ShouldShow(FeatureFlags.GameDataUpdatedUtc, save?.lastSeenGameDataUtc)
+            bool dataChanged = GameUpdateNotice.ShouldShow(FeatureFlags.GameDataUpdatedUtc, save?.lastSeenGameDataUtc, newPlayer)
                             && GameUpdateNotice.PackReady(FeatureFlags.GameDataNoticePack, GameDataPackService.ActiveSha);
+            // A new player starts on today's numbers: mark this update seen so it never shows after the tutorial.
+            if (newPlayer && save != null && !string.IsNullOrWhiteSpace(FeatureFlags.GameDataUpdatedUtc)
+                && save.lastSeenGameDataUtc != FeatureFlags.GameDataUpdatedUtc)
+            {
+                save.lastSeenGameDataUtc = FeatureFlags.GameDataUpdatedUtc;
+                SaveManager.Instance?.SaveLocal();
+            }
 
             if (whatsNew == WhatsNew.Decision.Show)
             {

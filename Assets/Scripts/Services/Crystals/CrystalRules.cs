@@ -228,6 +228,9 @@ namespace MobileIdleBuilder
         public const string Cyclotron   = "cyclotron";     // Cyclotron Kick bonus
         public const string AdDrop      = "ad_drop";       // Crystal Drop rewarded ad
         public const string AdSurge     = "ad_surge";      // Entropy Surge ad's crystal roll
+        // Season track tier (id = "<season>:<tier>"). Version 1 pays on the client; with economy.enabled the server
+        // refuses this source until phase 2 adds season_claim, so seasons stay in environments with economy off.
+        public const string Season      = "season";
     }
 
     /// <summary>A one-per-period grant or a per-day counter in the ledger.</summary>

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: phosphorus_chemistry
   displayName: Phosphorus Chemistry
   description: 'Phosphorus Chemistry: Red Phosphorus, Phosphoric Acid, Glycerol Phosphate.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 5cfab8330b8a23f4182710fd42c33fc8, type: 3}
   branch: 0
   prerequisites:
   - {fileID: 11400000, guid: 41439204a2889224fa55ada4505d65e8, type: 2}
@@ -36,6 +36,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 497813380e2f1054aaa98239ce8b89bb, type: 2}

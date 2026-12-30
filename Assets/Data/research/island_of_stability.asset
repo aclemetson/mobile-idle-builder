@@ -15,7 +15,7 @@ MonoBehaviour:
   id: island_of_stability
   displayName: Island of Stability
   description: Roentgenium to Oganesson, the end of the table.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 08dccbb9669d78f4ba199f64a0aa12ef, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: 019961abd25900c49947ecd5677cd62d, type: 2}
@@ -34,6 +34,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 18fc538167ecb434db4179caec349741, type: 2}

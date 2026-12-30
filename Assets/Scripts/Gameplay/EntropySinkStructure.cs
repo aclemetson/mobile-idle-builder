@@ -13,7 +13,7 @@ namespace MobileIdleBuilder
     /// Belts flow in without a seam: every input port with a belt in front gets a FEED, a ribbon drawn with the belt
     /// material (<see cref="ConveyorVisualizer.GetFlowMaterial"/>, one world-aligned lattice) that leaves the
     /// footprint edge on the belt's own heading and curves into a radial approach to the gate
-    /// (<see cref="FeedPath"/>). Its <c>uv.y</c> counts cells from the edge, so the wave packets carry on in phase.
+    /// (<see cref="SinkFeeds"/>, shared with the Calorimeter). Its <c>uv.y</c> counts cells from the edge, so the wave packets carry on in phase.
     /// Each belt item the demon takes rides its own belt's feed into the gate at belt speed, shrinking as it goes
     /// (<see cref="ItemIntakeAnimator"/>, via <see cref="TryGetFeed"/>/<see cref="FeedPointWorld"/>); at the gate it
     /// flashes and a sorted orb lifts into one of the chambers (<see cref="ItemArrived"/>). Burns no item rode in for
@@ -31,7 +31,6 @@ namespace MobileIdleBuilder
 
         /// <summary>Gate ring radius, in cells from the centre.</summary>
         public const float GateRadius = 0.3f;
-        private const int   FeedSamples = 28;
         private const int   MaxRiders   = 10;
         private const float RiseSeconds = 0.55f;
         private const float RiderSize   = 0.13f;   // cells
@@ -50,19 +49,6 @@ namespace MobileIdleBuilder
         private static readonly int BeltPhaseId = Shader.PropertyToID("_BeltPhase");
         private static readonly Dictionary<string, Mesh> s_Meshes = new();
 
-        private struct Inlet
-        {
-            public Vector3    Edge;      // host-local point on the footprint edge where items arrive
-            public Vector3    Dir;       // host-local travel direction (into the footprint)
-            public Vector2Int FeedCell;  // the cell a belt would occupy to feed this port
-            public bool       HasFeedCell;
-            public int        TravelDir; // OutputDirection items travel in through this port (its Facing)
-            public bool       Fed;       // a belt delivers here now (or a preview shows one)
-            public List<Vector3> Path;   // host-local feed centreline, edge -> gate
-            public float      Length;    // in cells
-            public float[]    Cum;       // cells travelled at each path point
-        }
-
         private struct RiderState
         {
             public bool      Active;
@@ -75,15 +61,10 @@ namespace MobileIdleBuilder
         }
 
         private readonly StructureParts _parts = new();
-        private readonly List<Inlet> _inlets = new();
         private readonly RiderState[] _riders = new RiderState[MaxRiders];
         private readonly List<Material> _mats = new();
-        private Material _feedMat;
-        private Transform _feeds;
-        private Mesh _feedMesh;
+        private SinkFeeds _feeds;
         private Transform _gateCore;
-        private float _cellLocal = 1f / Cells;    // one cell in host-local units
-        private float _feedY;
 
         private World  _world;
         private Entity _entity;
@@ -92,9 +73,8 @@ namespace MobileIdleBuilder
         private int    _previewBurned;
         private bool   _previewFeeds;
         private int    _queued;
-        private float  _spawnTimer, _feedCheck, _pulse, _lastPhase = -1f;
+        private float  _spawnTimer, _pulse, _lastPhase = -1f;
         private bool   _nextWarm;
-        private int    _fedMask = -1;
         // Burns whose item is riding a feed in (ItemIntakeAnimator): their orb rises when the item reaches the gate
         // (ItemArrived), so PollBurned must not spawn one for them too. Burns are held one frame before spawning an
         // orb, because the intake and the burn can be seen in either order within a frame.
@@ -116,7 +96,6 @@ namespace MobileIdleBuilder
             _entity       = entity;
             _world        = World.DefaultGameObjectInjectionWorld;
             _hasEntity    = entity != Entity.Null && _world != null && _world.IsCreated;
-            _feedMat      = feedMaterial;
             _previewFeeds = previewFeeds;
             if (_hasEntity) s_ByEntity[entity] = this;
 
@@ -126,34 +105,10 @@ namespace MobileIdleBuilder
             if (!BuildSigil()) return;
             BuildGate();
             BuildRiders();
-            FindInlets();
-            RefreshFeeds(force: true);
+            _feeds = new SinkFeeds(transform, entity, cellsAcross: 3, cellLocal: 1f / Cells, GateRadius, feedMaterial, _parts, previewFeeds);
         }
 
         // ── Pure helpers (tested) ───────────────────────────────────────────────
-
-        /// <summary>
-        /// A feed's centreline, in cells on the ground plane (x, z): from the port's edge point <paramref name="edge"/>
-        /// travelling <paramref name="dir"/>, to the gate ring at <paramref name="gateRadius"/>. A cubic whose first
-        /// tangent is the belt's heading (no kink at the edge) and whose last is radial (every feed meets the gate the
-        /// same way, from any of the 12 edge cells).
-        /// </summary>
-        public static List<Vector2> FeedPath(Vector2 edge, Vector2 dir, float gateRadius, int samples = FeedSamples)
-        {
-            var radial = edge.sqrMagnitude > 1e-6f ? edge.normalized : -dir.normalized;
-            var end    = radial * gateRadius;
-            Vector2 p0 = edge, p1 = edge + dir.normalized * 0.55f, p2 = end + radial * 0.45f, p3 = end;
-            var pts = new List<Vector2>(samples);
-            for (int k = 0; k < samples; k++)
-            {
-                float t = k / (float)(samples - 1), u = 1f - t;
-                pts.Add(p0 * (u * u * u) + p1 * (3f * u * u * t) + p2 * (3f * u * t * t) + p3 * (t * t * t));
-            }
-            return pts;
-        }
-
-        /// <summary>Feed width in cells at fraction <paramref name="s"/> along it: the belt's width at the edge, narrowing into the gate.</summary>
-        public static float FeedWidth(float s) => Mathf.Lerp(ConveyorFlowMeshBuilder.WaterWidthFrac, 0.25f, Mathf.SmoothStep(0f, 1f, s));
 
         private static Vector3 C(float x, float depth, float up) => new Vector3(x, up, depth) / Cells;
         private static float S(float cells) => cells / Cells;
@@ -367,206 +322,6 @@ namespace MobileIdleBuilder
             }
         }
 
-        // The input ports, as host-local edge points and travel directions. Without an entity (previews, icons), the
-        // 12 edge cells.
-        private void FindInlets()
-        {
-            _inlets.Clear();
-            if (_hasEntity && transform.parent != null)
-            {
-                var em = _world.EntityManager;
-                if (em.Exists(_entity) && em.HasBuffer<PlacedPortData>(_entity))
-                {
-                    var grid = transform.parent.GetComponent<GridRenderer>();
-                    float cs = grid != null ? grid.CellSize : 1f;
-                    var ports = em.GetBuffer<PlacedPortData>(_entity);
-                    for (int i = 0; i < ports.Length; i++)
-                    {
-                        if (ports[i].PortType != (int)PortType.Input) continue;
-                        // An input's Facing is the way items travel, so they arrive from the opposite edge.
-                        var travel = DirVector((OutputDirection)ports[i].Facing);
-                        var from = -travel;
-                        var edgeWorld = transform.parent.TransformPoint(new Vector3((ports[i].CellX + from.x * 0.5f) * cs, 0f, (ports[i].CellY + from.y * 0.5f) * cs));
-                        var local = transform.InverseTransformPoint(edgeWorld);
-                        var dirLocal = transform.InverseTransformDirection(new Vector3(travel.x, 0f, travel.y)).normalized;
-                        _inlets.Add(new Inlet
-                        {
-                            Edge = new Vector3(local.x, 0f, local.z), Dir = new Vector3(dirLocal.x, 0f, dirLocal.z),
-                            FeedCell = new Vector2Int(ports[i].CellX + from.x, ports[i].CellY + from.y), HasFeedCell = true,
-                            TravelDir = ports[i].Facing,
-                        });
-                    }
-                    if (cs > 0f && transform.lossyScale.x > 0f) _cellLocal = cs / transform.lossyScale.x;
-                }
-            }
-
-            if (_inlets.Count == 0)
-            {
-                // previews: the 12 edge cells, half a footprint out from the centre
-                foreach (var c in new[] { -1f, 0f, 1f })
-                {
-                    AddPreviewInlet(new Vector3(-1.5f, 0f, c), Vector3.right);
-                    AddPreviewInlet(new Vector3(1.5f, 0f, c), Vector3.left);
-                    AddPreviewInlet(new Vector3(c, 0f, -1.5f), Vector3.forward);
-                    AddPreviewInlet(new Vector3(c, 0f, 1.5f), Vector3.back);
-                }
-            }
-
-            _feedY = transform.lossyScale.y > 0f ? ConveyorFlowMeshBuilder.FlowY / transform.lossyScale.y : 0.02f;
-            for (int i = 0; i < _inlets.Count; i++)
-            {
-                var inl = _inlets[i];
-                var cellsPath = FeedPath(new Vector2(inl.Edge.x, inl.Edge.z) / _cellLocal, new Vector2(inl.Dir.x, inl.Dir.z), GateRadius);
-                inl.Path = new List<Vector3>(cellsPath.Count);
-                inl.Length = 0f;
-                inl.Cum = new float[cellsPath.Count];
-                for (int k = 0; k < cellsPath.Count; k++)
-                {
-                    inl.Path.Add(new Vector3(cellsPath[k].x * _cellLocal, _feedY, cellsPath[k].y * _cellLocal));
-                    if (k > 0) inl.Length += (cellsPath[k] - cellsPath[k - 1]).magnitude;
-                    inl.Cum[k] = inl.Length;
-                }
-                _inlets[i] = inl;
-            }
-        }
-
-        private void AddPreviewInlet(Vector3 edgeCells, Vector3 dir) =>
-            _inlets.Add(new Inlet { Edge = edgeCells / Cells, Dir = dir });
-
-        private static Vector2Int DirVector(OutputDirection d) => d switch
-        {
-            OutputDirection.North => new Vector2Int(0, 1),
-            OutputDirection.East  => new Vector2Int(1, 0),
-            OutputDirection.South => new Vector2Int(0, -1),
-            _                     => new Vector2Int(-1, 0),
-        };
-
-        // ── Feeds ──────────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Whether an inlet's feed shows (#814): only for a belt that delivers into it, the same rule ConveyorSystem
-        /// uses. That is a tail (a belt that ends in front of the port) drawn exiting into the port
-        /// (<paramref name="drawnExit"/>, from <see cref="ConveyorVisualizer.DrawnExit"/>), so the feed always
-        /// continues the belt on screen. A belt that only runs past the Demon delivers nothing and draws no feed.
-        /// </summary>
-        public static bool FeedShows(bool hasBelt, bool isTail, int drawnExit, int travelDir) =>
-            hasBelt && isTail && drawnExit == travelDir;
-
-        private EntityQuery _segQuery, _portQuery;
-        private bool _queriesMade;
-        private readonly Dictionary<(int, int, int), bool> _inputPorts = new();
-        private readonly bool[] _feedScratch = new bool[4], _sinkScratch = new bool[4];
-
-        // Which inlets a belt delivers into. Previews feed a corner, a middle and the opposite corner.
-        private int FedMask()
-        {
-            int mask = 0;
-            if (_previewFeeds)
-            {
-                for (int i = 0; i < _inlets.Count; i++) if (i % 4 == 0 || i == 5) mask |= 1 << i;
-                return mask;
-            }
-            var occ = GridOccupancy.Instance;
-            if (occ == null) return 0;
-            int withBelt = 0;
-            for (int i = 0; i < _inlets.Count && i < 31; i++)
-                if (_inlets[i].HasFeedCell && occ.IsConveyorCell(_inlets[i].FeedCell.x, _inlets[i].FeedCell.y)) withBelt |= 1 << i;
-            if (withBelt == 0 || !_hasEntity || _world == null || !_world.IsCreated) return 0;
-
-            // Only when a belt sits in front of an inlet: read the belts and ports (twice a second at most).
-            var em = _world.EntityManager;
-            if (!_queriesMade)
-            {
-                _segQuery  = em.CreateEntityQuery(ComponentType.ReadOnly<ConveyorSegmentData>());
-                _portQuery = em.CreateEntityQuery(ComponentType.ReadOnly<PlacedPortData>());
-                _queriesMade = true;
-            }
-            ConveyorVisualizer.FillInputPorts(em, _portQuery, _inputPorts);
-            using var segs = _segQuery.ToComponentDataArray<ConveyorSegmentData>(Unity.Collections.Allocator.Temp);
-            for (int s = 0; s < segs.Length; s++)
-            {
-                var seg = segs[s];
-                for (int i = 0; i < _inlets.Count && i < 31; i++)
-                {
-                    if ((withBelt & (1 << i)) == 0) continue;
-                    var feed = _inlets[i].FeedCell;
-                    if (seg.Cell.x != feed.x || seg.Cell.y != feed.y) continue;
-                    bool isTail = seg.NextSegment == Entity.Null;
-                    int drawn = isTail ? ConveyorVisualizer.DrawnExit(seg, _inputPorts, _feedScratch, _sinkScratch) : seg.ExitDir;
-                    if (FeedShows(true, isTail, drawn, _inlets[i].TravelDir)) mask |= 1 << i;
-                }
-            }
-            return mask;
-        }
-
-        private void RefreshFeeds(bool force = false)
-        {
-            int mask = FedMask();
-            if (!force && mask == _fedMask) return;
-            _fedMask = mask;
-            for (int i = 0; i < _inlets.Count; i++)
-            {
-                var inl = _inlets[i];
-                inl.Fed = (mask & (1 << i)) != 0;
-                _inlets[i] = inl;
-            }
-            if (_feedMat == null) return;
-
-            if (_feeds == null)
-            {
-                var go = new GameObject("Feeds", typeof(MeshFilter), typeof(MeshRenderer));
-                go.transform.SetParent(transform, worldPositionStays: false);
-                var mr = go.GetComponent<MeshRenderer>();
-                mr.sharedMaterial = _feedMat;
-                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                mr.receiveShadows = false;
-                _feeds = go.transform;
-                _feedMesh = _parts.Own(new Mesh { name = "DemonFeeds" });
-                go.GetComponent<MeshFilter>().sharedMesh = _feedMesh;
-            }
-            BuildFeedMesh(_feedMesh);
-        }
-
-        // One ribbon per fed inlet, in the belt mesh's layout (ConveyorFlowMeshBuilder): uv.x across 0..1, uv.y in
-        // cells from the edge (the belt ends at a whole cell, so packets continue in phase), uv1 = (main arm, length),
-        // uv2 = no main axis, uv3 = flow direction for the world lattice.
-        private void BuildFeedMesh(Mesh mesh)
-        {
-            var verts = new List<Vector3>(); var uv0 = new List<Vector2>(); var uv1 = new List<Vector2>();
-            var uv2 = new List<Vector2>(); var uv3 = new List<Vector2>(); var tris = new List<int>();
-            foreach (var inl in _inlets)
-            {
-                if (!inl.Fed || inl.Path == null) continue;
-                int start = verts.Count, n = inl.Path.Count;
-                float dist = 0f;
-                for (int k = 0; k < n; k++)
-                {
-                    if (k > 0) dist += (inl.Path[k] - inl.Path[k - 1]).magnitude / _cellLocal;
-                    var tan = inl.Path[Mathf.Min(n - 1, k + 1)] - inl.Path[Mathf.Max(0, k - 1)];
-                    tan.y = 0f;
-                    tan.Normalize();
-                    var side = Vector3.Cross(Vector3.up, tan);
-                    float hw = FeedWidth(k / (float)(n - 1)) * 0.5f * _cellLocal;
-                    verts.Add(inl.Path[k] - side * hw);
-                    verts.Add(inl.Path[k] + side * hw);
-                    uv0.Add(new Vector2(0f, dist)); uv0.Add(new Vector2(1f, dist));
-                    var flow = new Vector2(tan.x, tan.z);
-                    for (int s = 0; s < 2; s++) { uv1.Add(new Vector2(0f, inl.Length)); uv2.Add(Vector2.zero); uv3.Add(flow); }
-                }
-                for (int k = 0; k < n - 1; k++)
-                {
-                    int a = start + 2 * k;
-                    tris.Add(a); tris.Add(a + 2); tris.Add(a + 1);
-                    tris.Add(a + 1); tris.Add(a + 2); tris.Add(a + 3);
-                }
-            }
-            mesh.Clear();
-            mesh.SetVertices(verts);
-            mesh.SetUVs(0, uv0); mesh.SetUVs(1, uv1); mesh.SetUVs(2, uv2); mesh.SetUVs(3, uv3);
-            mesh.SetTriangles(tris, 0);
-            mesh.RecalculateBounds();
-        }
-
         // ── Per frame ─────────────────────────────────────────────────────────
 
         void Update() => Tick(Time.deltaTime);
@@ -574,8 +329,7 @@ namespace MobileIdleBuilder
         /// <summary>Advances the demon by <paramref name="dt"/> seconds (Update calls it; previews may too).</summary>
         public void Tick(float dt)
         {
-            _feedCheck -= dt;
-            if (_feedCheck <= 0f) { _feedCheck = 0.5f; RefreshFeeds(); }
+            _feeds?.Tick(dt);
 
             int burned = PollBurned();
             int orbs = MatchBurns(ref _burnHeld, ref _carried, burned);
@@ -618,35 +372,16 @@ namespace MobileIdleBuilder
             return orbs;
         }
 
-        /// <summary>
-        /// The feed a belt on <paramref name="beltCell"/> runs into: its inlet and length in cells. False when no input
-        /// port faces that cell (or there are no feed paths, e.g. a preview without an entity).
-        /// </summary>
+        /// <summary>The feed a belt on <paramref name="beltCell"/> runs into (<see cref="SinkFeeds.TryGetFeed"/>).</summary>
         public bool TryGetFeed(Vector2Int beltCell, out int inlet, out float lengthCells)
         {
-            for (int i = 0; i < _inlets.Count; i++)
-            {
-                var inl = _inlets[i];
-                if (!inl.HasFeedCell || inl.FeedCell != beltCell || inl.Path == null || inl.Path.Count < 2) continue;
-                inlet = i;
-                lengthCells = inl.Length;
-                return true;
-            }
             inlet = -1;
             lengthCells = 0f;
-            return false;
+            return _feeds != null && _feeds.TryGetFeed(beltCell, out inlet, out lengthCells);
         }
 
         /// <summary>World point <paramref name="cells"/> along feed <paramref name="inlet"/>, and the travel direction there.</summary>
-        public Vector3 FeedPointWorld(int inlet, float cells, out Vector3 tangentWorld)
-        {
-            var inl = _inlets[inlet];
-            var p = PointAt(inl, cells);
-            var q = PointAt(inl, Mathf.Min(inl.Length, cells + 0.05f));
-            if ((q - p).sqrMagnitude < 1e-10f) q = p + (p - PointAt(inl, Mathf.Max(0f, cells - 0.05f)));
-            tangentWorld = transform.TransformDirection(q - p);
-            return transform.TransformPoint(p);
-        }
+        public Vector3 FeedPointWorld(int inlet, float cells, out Vector3 tangentWorld) => _feeds.PointWorld(inlet, cells, out tangentWorld);
 
         /// <summary>An item is on its way in along a feed (its burn should not raise an orb of its own).</summary>
         public void NotifyCarried() => _carried = Mathf.Min(_carried + 1, 64);
@@ -676,18 +411,7 @@ namespace MobileIdleBuilder
 
         // A burn with no item riding in (a deposit by hand, or more intakes than the animator flies at once) rises
         // straight from the gate. Only the dev preview, which has no belt items, sends an orb down a feed.
-        private bool Spawn() => Spawn(_previewFeeds ? RandomFedInlet() : -1);
-
-        private int RandomFedInlet()
-        {
-            int fed = 0;
-            for (int i = 0; i < _inlets.Count; i++) if (_inlets[i].Fed && _inlets[i].Path != null) fed++;
-            if (fed == 0) return -1;
-            int pick = Random.Range(0, fed);
-            for (int i = 0; i < _inlets.Count; i++)
-                if (_inlets[i].Fed && _inlets[i].Path != null && pick-- == 0) return i;
-            return -1;
-        }
+        private bool Spawn() => Spawn(_previewFeeds && _feeds != null ? _feeds.RandomFed() : -1);
 
         private bool Spawn(int inlet)
         {
@@ -717,13 +441,13 @@ namespace MobileIdleBuilder
 
                 if (r.Rise < 0f)
                 {
-                    var inl = _inlets[r.Inlet];
+                    float length = _feeds.Length(r.Inlet);
                     r.Cells += beltCells;
-                    if (r.Cells >= inl.Length) { r.Rise = 0f; _pulse = 1f; }
+                    if (r.Cells >= length) { r.Rise = 0f; _pulse = 1f; }
                     else
                     {
-                        r.T.localPosition = PointAt(inl, r.Cells) + Vector3.up * (0.08f * _cellLocal);
-                        r.T.localScale = Vector3.one * Mathf.Lerp(1f, 0.75f, r.Cells / inl.Length);
+                        r.T.localPosition = _feeds.PointLocal(r.Inlet, r.Cells) + Vector3.up * S(0.08f);
+                        r.T.localScale = Vector3.one * Mathf.Lerp(1f, 0.75f, r.Cells / length);
                         continue;
                     }
                 }
@@ -740,14 +464,6 @@ namespace MobileIdleBuilder
                 r.T.localScale = Vector3.one * (0.75f * (1f - t * t));
                 if (t >= 1f) { r.Active = false; r.T.gameObject.SetActive(false); }
             }
-        }
-
-        private static Vector3 PointAt(Inlet inl, float cells)
-        {
-            int i = 0;
-            while (i < inl.Cum.Length - 2 && inl.Cum[i + 1] < cells) i++;
-            float span = inl.Cum[i + 1] - inl.Cum[i];
-            return Vector3.Lerp(inl.Path[i], inl.Path[i + 1], span > 1e-5f ? (cells - inl.Cum[i]) / span : 0f);
         }
 
         void OnDestroy()

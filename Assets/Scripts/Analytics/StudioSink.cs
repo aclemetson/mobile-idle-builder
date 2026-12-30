@@ -362,6 +362,14 @@ namespace MobileIdleBuilder
             return sb.ToString();
         }
 
+        /// <summary>A batch of one, for the Settings > Telemetry test event, which goes past the queue.</summary>
+        internal static string SingleEventBody(string line)
+        {
+            var lines = new[] { line };
+            return BatchBody(BatchId(lines, 1), Application.version, PlatformName(Application.platform),
+                             GameDataPackService.ActiveVersion, lines, 1);
+        }
+
         /// <summary>Same events, same id: a batch rebuilt after a restart still matches the copy the site may hold.</summary>
         internal static string BatchId(IList<string> lines, int count)
         {

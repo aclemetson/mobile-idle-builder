@@ -76,5 +76,11 @@ namespace MobileIdleBuilder
         /// working without a relaunch, and stops silent Google linking. Never throws; false = offline until relaunch.
         /// </summary>
         Task<bool> StartNewGuestAsync();
+
+        /// <summary>
+        /// Settings "Sign out": ends the session and forgets the account on this device. The account and its cloud save
+        /// are untouched. The next <see cref="InitializeAsync"/> asks who is playing, as a fresh install does.
+        /// </summary>
+        void SignOut();
     }
 }

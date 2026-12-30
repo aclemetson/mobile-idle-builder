@@ -15,7 +15,7 @@ MonoBehaviour:
   id: ecosystems
   displayName: Ecosystems
   description: Bring fish, amphibians, reptiles and mammals together into one ecosystem.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7d5a1ad7865dfc441bf1aac0a8ac6cbe, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: c17647e9fc4e3ab4c8764aa24cc5f87f, type: 2}
@@ -28,16 +28,17 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: growth_media
-    level: 6
+    level: 4
   - upgradeId: entropy_echo
-    level: 3
-  costBaseCurrency: 400000000
+    level: 1
+  costBaseCurrency: 2600000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1800
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 88e0fca711b528940814ceaa6e48087a, type: 2}

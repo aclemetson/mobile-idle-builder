@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 
 namespace MobileIdleBuilder
 {
@@ -115,7 +114,7 @@ namespace MobileIdleBuilder
         }
 
         static bool TryGetActiveComplete(CraftQueueSaveData q, out DateTime complete) =>
-            DateTime.TryParse(q.activeCompleteUtc, null, DateTimeStyles.RoundtripKind, out complete);
+            TimeStamps.TryParseUtc(q.activeCompleteUtc, out complete);
 
         static void SetActiveComplete(CraftQueueSaveData q, DateTime complete) =>
             q.activeCompleteUtc = complete.ToString("O");

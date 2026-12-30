@@ -17,7 +17,7 @@ MonoBehaviour:
   description: 'Unlock the Nucleon Harvester: place one across two quark fields,
     or merge two neighbouring Harvesters (Up and Down Quarks) into one. Makes protons
     or neutrons with no Combiner.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 056df728ee62cc046a0b4beb53b14f83, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: 9ab356751cf66ae43bdbfc91ac9bdfb7, type: 2}
@@ -36,6 +36,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes:

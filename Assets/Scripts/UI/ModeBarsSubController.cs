@@ -177,6 +177,22 @@ namespace MobileIdleBuilder
             if (beltsUnlocked != _beltsUnlocked) { _beltsUnlocked = beltsUnlocked; RefreshToggle(); }
             RefreshToggleTooltip();
             RefreshToggleClearance();
+            RefreshOutputClearance();
+        }
+
+        // The field output picker (Up / Down Quark, Cancel) sits 72px up (components.uss .output-selector); a tutorial
+        // hint banner is taller than that and covered its Cancel button (g10 playtest). Lift it above the hint.
+        const float OutputRestingBottom = 72f;
+        float _outputBottom = -1f;
+        void RefreshOutputClearance()
+        {
+            if (_outputSelector == null || _outputSelector.parent == null) return;
+            var parent = _outputSelector.parent;
+            float hintTop = Mathf.Max(HintTop(_hintBanner, parent), HintTop(_hintRestore, parent));
+            float bottom  = hintTop > 0f ? Mathf.Max(OutputRestingBottom, hintTop + ConveyorToggle.HintGap) : OutputRestingBottom;
+            if (Mathf.Approximately(bottom, _outputBottom)) return;
+            _outputBottom = bottom;
+            _outputSelector.style.bottom = bottom;
         }
 
         // Lifts the belt button above the tutorial hint banner (or its "Show hint" pill) while one shows, and back
@@ -184,20 +200,20 @@ namespace MobileIdleBuilder
         void RefreshToggleClearance()
         {
             if (_btnToggle == null || _btnToggle.parent == null) return;
-            float hintTop = Mathf.Max(HintTop(_hintBanner), HintTop(_hintRestore));
+            float hintTop = Mathf.Max(HintTop(_hintBanner, _btnToggle.parent), HintTop(_hintRestore, _btnToggle.parent));
             float bottom  = ConveyorToggle.BottomAbove(hintTop);
             if (Mathf.Approximately(bottom, _toggleBottom)) return;
             _toggleBottom = bottom;
             _btnToggle.style.bottom = bottom;
         }
 
-        // Top edge of a shown hint element, in px up from the bottom of the belt button's parent; 0 when hidden.
-        float HintTop(VisualElement hint)
+        // Top edge of a shown hint element, in px up from the bottom of <paramref name="parent"/>; 0 when hidden.
+        static float HintTop(VisualElement hint, VisualElement parent)
         {
             if (hint == null || hint.ClassListContains("hidden") || hint.resolvedStyle.display == DisplayStyle.None) return 0f;
             var box = hint.worldBound;
             if (float.IsNaN(box.yMin) || box.height <= 0f) return 0f;
-            return _btnToggle.parent.worldBound.yMax - box.yMin;
+            return parent.worldBound.yMax - box.yMin;
         }
 
         // ── Belt-tool button (#649) ──────────────────────────────────────────
@@ -281,7 +297,7 @@ namespace MobileIdleBuilder
             var cam   = Camera.main;
             if (panel == null || cam == null) return;
 
-            Vector2 panelPoint = RuntimePanelUtils.CameraTransformWorldToPanel(panel, _placement.CandidateWorldPosition, cam);
+            Vector2 panelPoint = RuntimePanelUtils.CameraTransformWorldToPanel(panel, _placement.CandidatePopupAnchor, cam);
 
             float w = _confirmPopup.resolvedStyle.width;
             float h = _confirmPopup.resolvedStyle.height;

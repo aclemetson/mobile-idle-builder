@@ -162,7 +162,7 @@
     border-width: 0;
     border-radius: 10px;
     background-image: none;
-    background-color: var(--color-text-secondary, #546e7a);
+    background-color: var(--color-muted-line, #546e7a);
     transition-property: margin-left, background-color;
     transition-duration: 0.15s;
 }

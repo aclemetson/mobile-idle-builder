@@ -29,7 +29,7 @@ namespace MobileIdleBuilder.Tests
             for (int i = 0; i < rows; i++)
             {
                 var row = _ui.Take<VisualElement>(_root, "row");
-                row.AddToClassList("my-row");
+                _ui.Class(row, "my-row");
                 var l = _ui.Label(row, "name", text, "my-name");
                 var b = _ui.Take<Button>(row, "btn");
                 b.SetEnabled(enabled);
@@ -89,10 +89,15 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void Reuse_ResetsClassesAndEnabled_ButKeepsBuiltInClasses()
+        public void Reuse_DropsClassesNotAskedForAgain_ButKeepsBuiltInClasses()
         {
             var (_, b) = Draw(1, enabled: false);
-            b.AddToClassList("stale");
+            _ui.Begin(_root);
+            var row0 = _ui.Take<VisualElement>(_root, "row");
+            _ui.Label(row0, "name", "a");
+            var b0 = _ui.Take<Button>(row0, "btn");
+            _ui.Class(b0, "stale");
+            _ui.End();
 
             _ui.Begin(_root);
             var row = _ui.Take<VisualElement>(_root, "row");
@@ -102,8 +107,48 @@ namespace MobileIdleBuilder.Tests
 
             Assert.AreSame(b, again);
             Assert.IsTrue(again.enabledSelf, "enabled again unless the caller disables it");
-            Assert.IsFalse(again.ClassListContains("stale"), "caller classes are reapplied every pass");
+            Assert.IsFalse(again.ClassListContains("stale"), "a class nobody asked for this pass is dropped");
+            Assert.IsFalse(row.ClassListContains("my-row"), "the row's class was not asked for either");
             Assert.IsTrue(again.ClassListContains(Button.ussClassName), "Unity's own classes survive");
+            Assert.AreEqual(1, _ui.ClassesDropped, "only stale this pass (my-row and my-name went the pass before)");
+        }
+
+        [Test]
+        public void SameLayout_ChangesNoClasses()
+        {
+            var (label, _) = Draw(2);
+            Draw(2);
+            Assert.AreEqual(0, _ui.ClassesDropped, "an unchanged pass leaves every class list alone (no restyle)");
+            Assert.IsTrue(label.ClassListContains("my-name"));
+            Assert.IsTrue(label.parent.ClassListContains("my-row"));
+        }
+
+        [Test]
+        public void ConditionalClass_ComesAndGoes()
+        {
+            for (int pass = 0; pass < 4; pass++)
+            {
+                bool on = pass % 2 == 0;
+                _ui.Begin(_root);
+                var row = _ui.Take<VisualElement>(_root, "row");
+                _ui.Class(row, "always");
+                if (on) _ui.Class(row, "maxed");
+                _ui.Class(row, "chosen", !on);
+                _ui.End();
+                Assert.AreEqual(on, row.ClassListContains("maxed"), $"pass {pass}: maxed");
+                Assert.AreEqual(!on, row.ClassListContains("chosen"), $"pass {pass}: chosen");
+                Assert.IsTrue(row.ClassListContains("always"));
+            }
+        }
+
+        [Test]
+        public void Class_OnAnElementNotTaken_JustAddsIt()
+        {
+            var loose = new VisualElement();
+            _ui.Begin(_root);
+            _ui.Class(loose, "x");
+            _ui.End();
+            Assert.IsTrue(loose.ClassListContains("x"));
         }
 
         [Test]

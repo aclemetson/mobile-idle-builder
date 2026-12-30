@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Isotope Chemistry
   description: 'The Isotopic Manipulator: Uranium-235, the branch isotopes for Protactinium
     and Actinium, and Neutron flux from Beryllium.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 725702ee158b1214da603241e6066dc4, type: 3}
   branch: 1
   prerequisites:
   - {fileID: 11400000, guid: aa963b1835a7d48448b4e7401d7ce976, type: 2}
@@ -35,6 +35,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 2c22aaf8536bf9544b99e1c40b04d0df, type: 2}

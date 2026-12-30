@@ -14,13 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: weekly_research_5
   displayName: Dedicated Scholar
-  description: Complete 5 research projects this week.
+  description: Complete 100 research projects this week.
   icon: {fileID: 0}
   isHidden: 0
   category: 2
   triggerType: 2
   triggerTargetId: 
-  triggerQuantity: 5
+  triggerQuantity: 100
+  lastRunShare: 0
+  optionalForBonus: 0
+  line: 
+  stage: 0
   rewards: []
   paidCurrencyReward: 30
   prestigeCurrencyReward: 0

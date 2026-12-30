@@ -210,9 +210,8 @@ namespace MobileIdleBuilder
             bool boostActive = PremiumShopService.Instance?.IsSpeedBoostActive() ?? false;
             string expiryUtc = SaveManager.Instance?.Current?.speedBoostExpiryUtc;
 
-            if (boostActive && !string.IsNullOrEmpty(expiryUtc))
+            if (boostActive && TimeStamps.TryParseUtc(expiryUtc, out var expiry))
             {
-                var expiry    = DateTime.Parse(expiryUtc, null, System.Globalization.DateTimeStyles.RoundtripKind);
                 var remaining = expiry - GameClock.UtcNow;
                 _contextLabel.text = Loc.Ui("ACTIVE: {0} remaining", FormatDuration(remaining));
             }

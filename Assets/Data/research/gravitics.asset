@@ -15,7 +15,7 @@ MonoBehaviour:
   id: gravitics
   displayName: Gravitics
   description: 'Gravitics: Graviton Lens.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e950cdf1f18d45298f0375649d00f675, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: c0a30fb846171314ca9e4f7da6cc4265, type: 2}
@@ -28,7 +28,7 @@ MonoBehaviour:
   track: 0
   requiredUpgrades:
   - upgradeId: precision
-    level: 5
+    level: 6
   costBaseCurrency: 183000000000
   costPrestigeCurrency: 0
   moneyCost: 1830000
@@ -38,6 +38,7 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: 15ee57d7a12401b4ea36624da0ebbcec, type: 2}
     quantity: 2
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: f527515f051f9ba49b4323a464712129, type: 2}

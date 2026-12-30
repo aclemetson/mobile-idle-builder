@@ -143,14 +143,6 @@ namespace MobileIdleBuilder
             }
         }
 
-        /// <summary>A unit-diameter white sphere for a loose particle (quark bead, electron core, nucleon shell).</summary>
-        public static Mesh UnitSphere(int segments = 16, int rings = 10)
-        {
-            var b = new Builder();
-            b.Sphere(Vector3.zero, 0.5f, Color.white, 0f, segments, rings);
-            return b.ToMesh("BeltParticleSphere");
-        }
-
         /// <summary>
         /// A nucleon's interior: three quark beads in a ring joined by gluon tubes that bow toward the
         /// centre, combined into one mesh. Each quark gets its own jitter seed (1, 2, 3).
@@ -220,48 +212,6 @@ namespace MobileIdleBuilder
             for (int i = 0; i < count; i++)
                 b.Sphere(pts[i], beadRadius, flavours[i] ? protonColor : neutronColor, i + 1, 10, 6);
             return b.ToMesh($"Nucleus_{protons}p{neutrons}n");
-        }
-
-        /// <summary>A heavy nucleus: a beaded ball of <paramref name="beads"/> spheres in one colour.</summary>
-        public static Mesh BeadedBall(Color color, float radius, int seed, int beads = 26, float beadRadius = 0.017f)
-        {
-            var b = new Builder();
-            foreach (var p in PackedPoints(beads, Mathf.Max(0f, radius - beadRadius), seed))
-                b.Sphere(p, beadRadius, color, seed % 7 + 1, 8, 5);
-            return b.ToMesh($"HeavyNucleus_{seed}");
-        }
-
-        /// <summary>
-        /// Every shell ring of an atom in one mesh. Rings are faint; the outer (valence) ring is thicker and
-        /// brighter (alpha in the vertex colour). Normals come from <see cref="AtomStructure.ShellNormal"/>.
-        /// </summary>
-        public static Mesh AtomRings(int z, float nucleusRadius, Color color, float innerAlpha = 0.35f, float outerAlpha = 0.7f)
-        {
-            var shells = AtomStructure.ShellOccupancy(z);
-            var b = new Builder();
-            for (int k = 0; k < shells.Length; k++)
-            {
-                bool outer = k == shells.Length - 1;
-                var c = color; c.a = outer ? outerAlpha : innerAlpha;
-                b.Ring(AtomStructure.ShellNormal(z, k), AtomStructure.ShellRadius(k, shells.Length, nucleusRadius),
-                       outer ? 0.0045f : 0.003f, c, 0f, 40, 4);
-            }
-            return b.ToMesh($"AtomRings_{z}");
-        }
-
-        /// <summary>
-        /// <paramref name="count"/> beads evenly spaced on a circle in the local XZ plane (the orbiting outer
-        /// electrons; their parent is turned so local Y is the ring's normal, and the shader spins them about Y).
-        /// </summary>
-        public static Mesh BeadsOnCircle(int count, float radius, Color color, float beadRadius = 0.016f)
-        {
-            var b = new Builder();
-            for (int i = 0; i < count; i++)
-            {
-                float a = i * Mathf.PI * 2f / Mathf.Max(1, count);
-                b.Sphere(new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius), beadRadius, color, 0f, 8, 5);
-            }
-            return b.ToMesh($"Electrons_{count}");
         }
 
         /// <summary>Short decay sparks shooting out of a nucleus, each with its own jitter seed.</summary>

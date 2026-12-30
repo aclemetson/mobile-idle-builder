@@ -90,24 +90,17 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void RealFlow_CraftStepsKeepQuarks_SellStepsTakeTheirItems()
+        public void RealFlow_OneDemonLesson_ThenEverythingSells()
         {
             var flow = UnityEditor.AssetDatabase.LoadAssetAtPath<TutorialFlowSO>("Assets/Data/tutorial/tutorial_flow.asset");
             Assert.IsNotNull(flow, "tutorial_flow.asset");
             int Index(string id) => Array.FindIndex(flow.steps, s => s.id == id);
 
-            foreach (var id in new[] { "craft_two_protons", "craft_two_neutrons", "craft_protons_for_hydrogen", "craft_hydrogen" })
-            {
-                int i = Index(id);
-                Assert.GreaterOrEqual(i, 0, id);
-                Assert.IsFalse(TutorialSellPolicy.CanSell(flow, true, i, Up), $"{id}: up quark");
-                Assert.IsFalse(TutorialSellPolicy.CanSell(flow, true, i, Down), $"{id}: down quark");
-            }
-
-            int nucleons = Index("sell_protons_and_neutrons");
-            Assert.IsTrue(TutorialSellPolicy.CanSell(flow, true, nucleons, Proton));
-            Assert.IsTrue(TutorialSellPolicy.CanSell(flow, true, nucleons, Neutron));
-            Assert.IsFalse(TutorialSellPolicy.CanSell(flow, true, nucleons, Up));
+            // g10 fast start: one Demon lesson (electrons), then belts carry everything there.
+            int electrons = Index("sell_electrons_in_demon");
+            Assert.AreEqual(electrons, TutorialSellPolicy.LastSellStep(flow), "the only hand-selling step");
+            Assert.IsTrue(TutorialSellPolicy.CanSell(flow, true, electrons, Electron));
+            Assert.IsFalse(TutorialSellPolicy.CanSell(flow, true, electrons, Up));
 
             int automation = Index("place_first_building");
             Assert.Greater(automation, TutorialSellPolicy.LastSellStep(flow));

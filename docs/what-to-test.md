@@ -4,9 +4,9 @@
   Rewrite it in every PR into release/** that changes the game; PR Tests warns when a PR forgets. Plain text. Keep it
   under 450 characters: Google Play allows 500 with the build line, and the rest is cut. Never name features that are
   switched off on phones. Blank = the player notes (docs/whats-new.md) are sent instead. See scripts/whats_new.py.
+  Each "- " point is also an item on the testers' checklist page (studio site /testers/, read at the build's tag), so
+  write each one as something a tester can try and answer Works / Problem.
 -->
-- New engine version: nothing should look different. Tell us if anything does.
-- Prestige currency is now Higgs Bosons (new symbol: a ball on a hat). Check the top bar, Prestige window and shops.
-- Start from closed: it should open to your save, still signed in.
-- Watch a rewarded ad and buy something small: both should finish normally.
-- Close the game fully, then tap a notification: it should open the game.
+- Settings > Support > Tester page opens a page for your build: try the checklist and send it.
+- Report a bug (QA builds) opens the bug form on that page: send a short test report.
+- Recipes panel and building recipe picker: ingredient tables show icon, name, Have or In, Need, with nothing cut off.

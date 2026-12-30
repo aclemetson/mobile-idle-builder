@@ -9,7 +9,8 @@ namespace MobileIdleBuilder
     /// delivered to Maxwell's Demon before it can start (<see cref="ResearchSO.deliveries"/>; scripts/physics_lattice_l5.py).
     /// Pure rules over <see cref="SaveData.researchDeliveryKeys"/> / <c>researchDeliveryValues</c>, which survive prestige
     /// like the world delivery tasks, so a pack is delivered once per save (Ascension starts them over). The crew world's research
-    /// goods (C5b, hauled to the lab) are the exception: that research is run-scoped, so <see cref="ResetCrew"/> clears them on prestige.
+    /// goods (C5b, hauled to the lab) and the items other worlds deliver for it (<see cref="WorldDone"/>) are the exception: that research is
+    /// run-scoped, so <see cref="ResetCrew"/> clears them on prestige.
     /// <list type="bullet">
     /// <item>An item counts toward the first research, in data order, that is not researched, still needs it and
     /// belongs to the world the Demon is in. Anything past the quantity is ignored (it still sold for entropy).</item>
@@ -56,8 +57,12 @@ namespace MobileIdleBuilder
         /// <summary>How many of <paramref name="itemId"/> have been delivered toward <paramref name="r"/>.</summary>
         public static int Delivered(SaveData save, ResearchSO r, int itemId)
         {
-            if (save?.researchDeliveryKeys == null || save.researchDeliveryValues == null || r == null) return 0;
-            string key = Key(r, itemId);
+            return r == null ? 0 : Stored(save, Key(r, itemId));
+        }
+
+        static int Stored(SaveData save, string key)
+        {
+            if (save?.researchDeliveryKeys == null || save.researchDeliveryValues == null) return 0;
             for (int i = 0; i < save.researchDeliveryKeys.Count && i < save.researchDeliveryValues.Count; i++)
                 if (save.researchDeliveryKeys[i] == key) return Math.Max(0, save.researchDeliveryValues[i]);
             return 0;
@@ -106,6 +111,87 @@ namespace MobileIdleBuilder
                                                      : Loc.Ui("Deliver to the Demon: {0}", string.Join(", ", parts));
         }
 
+        // ── Items from other worlds (2026-12-17, scripts/wall_gates.py WORLD_ITEMS) ──────────────────────────
+        // An Engineering stage is paid in money, so what ties it to Physics, Chemistry and Biology is an item one of
+        // them makes. It counts when that world's Demon (or the Calorimeter) takes it, live or while the world earns
+        // in the background, and is asked again every run (ResetCrew).
+
+        /// <summary>World packs finished since the last read, for the service to announce.</summary>
+        public static readonly List<ResearchSO> PendingWorldAnnouncements = new();
+
+        public static bool NeedsWorld(ResearchSO r) => r?.worldDeliveries != null && r.worldDeliveries.Length > 0;
+
+        // Its own key, so the same item hauled to the lab would not count twice. ResetCrew reads the id before the bar.
+        static string WorldKey(ResearchSO r, int itemId) => r.id + "|w" + itemId;
+
+        /// <summary>How many of <paramref name="itemId"/> other worlds must deliver for <paramref name="r"/>.</summary>
+        public static int RequiredWorld(ResearchSO r, int itemId)
+        {
+            if (!NeedsWorld(r)) return 0;
+            int total = 0;
+            foreach (var d in r.worldDeliveries)
+                if (d.item != null && d.item.itemId == itemId) total += Math.Max(0, d.quantity);
+            return total;
+        }
+
+        /// <summary>How many of <paramref name="itemId"/> other worlds have delivered for <paramref name="r"/> this run.</summary>
+        public static int DeliveredWorld(SaveData save, ResearchSO r, int itemId) => r == null ? 0 : Stored(save, WorldKey(r, itemId));
+
+        /// <summary>True when <paramref name="r"/> needs nothing from another world or has all of it.</summary>
+        public static bool WorldDone(SaveData save, ResearchSO r)
+        {
+            if (!NeedsWorld(r)) return true;
+            foreach (var d in r.worldDeliveries)
+                if (d.item != null && DeliveredWorld(save, r, d.item.itemId) < RequiredWorld(r, d.item.itemId)) return false;
+            return true;
+        }
+
+        /// <summary>The world whose research unlocks <paramref name="item"/> (Physics if none does).</summary>
+        public static string HomeWorld(ItemSO item)
+        {
+            foreach (var r in All)
+                if (r != null && item != null && r.unlocksItems != null && Array.IndexOf(r.unlocksItems, item) >= 0)
+                    return string.IsNullOrEmpty(r.world) ? WorldGate.Physics : r.world;
+            return WorldGate.Physics;
+        }
+
+        /// <summary>"Deliver in Physics: Iron 3/10" while an item from another world is missing, else null.</summary>
+        public static string WorldLockText(SaveData save, ResearchSO r)
+        {
+            if (WorldDone(save, r)) return null;
+            var lines = new List<string>();
+            foreach (var d in r.worldDeliveries)
+            {
+                if (d.item == null) continue;
+                int req = RequiredWorld(r, d.item.itemId), have = DeliveredWorld(save, r, d.item.itemId);
+                if (have < req)
+                    lines.Add(Loc.Ui("Deliver in {0}: {1}", WorldGate.DisplayName(HomeWorld(d.item)), $"{d.item.DisplayName} {have}/{req}"));
+            }
+            return string.Join("\n", lines);
+        }
+
+        static long CreditWorld(SaveData save, IEnumerable<ResearchSO> research, Func<string, bool> isResearched,
+                                string worldId, int itemId, long quantity)
+        {
+            if (WorldGate.IsCrewWorld(worldId) || WorldGate.IsHidden(WorldGate.Engineering)) return 0;
+            if (save.unlockedWorlds == null || !save.unlockedWorlds.Contains(WorldGate.Engineering)) return 0;
+            long counted = 0;
+            foreach (var r in research)
+            {
+                if (quantity <= 0) break;
+                if (!NeedsWorld(r) || (isResearched?.Invoke(r.id) ?? false)) continue;
+                int have = DeliveredWorld(save, r, itemId), need = RequiredWorld(r, itemId) - have;
+                if (need <= 0) continue;
+                int add = (int)Math.Min(need, quantity);
+                Store(save, WorldKey(r, itemId), have + add);
+                quantity -= add;
+                counted  += add;
+                Revision++;
+                if (WorldDone(save, r)) PendingWorldAnnouncements.Add(r);
+            }
+            return counted;
+        }
+
         static bool InWorld(ResearchSO r, string worldId)
         {
             string home = string.IsNullOrEmpty(r.world) ? WorldGate.Physics : r.world;
@@ -135,7 +221,7 @@ namespace MobileIdleBuilder
                 Revision++;
                 if (IsDone(save, r)) PendingAnnouncements.Add(r);
             }
-            return counted;
+            return counted + CreditWorld(save, research, isResearched, worldId, itemId, quantity);
         }
 
         /// <summary>Credits a batch (item id -> count), e.g. an offline return. Returns how many counted.</summary>
@@ -182,17 +268,22 @@ namespace MobileIdleBuilder
         /// <summary>Dev / tests: marks <paramref name="r"/>'s pack delivered.</summary>
         public static void Complete(SaveData save, ResearchSO r)
         {
-            if (save == null || !Needs(r)) return;
-            foreach (var d in r.deliveries)
-                if (d.item != null) Set(save, r, d.item.itemId, Required(r, d.item.itemId));
+            if (save == null || !(Needs(r) || NeedsWorld(r))) return;
+            if (Needs(r))
+                foreach (var d in r.deliveries)
+                    if (d.item != null) Set(save, r, d.item.itemId, Required(r, d.item.itemId));
+            if (NeedsWorld(r))
+                foreach (var d in r.worldDeliveries)
+                    if (d.item != null) Store(save, WorldKey(r, d.item.itemId), RequiredWorld(r, d.item.itemId));
             Revision++;
         }
 
-        static void Set(SaveData save, ResearchSO r, int itemId, int value)
+        static void Set(SaveData save, ResearchSO r, int itemId, int value) => Store(save, Key(r, itemId), value);
+
+        static void Store(SaveData save, string key, int value)
         {
             save.researchDeliveryKeys   ??= new List<string>();
             save.researchDeliveryValues ??= new List<int>();
-            string key = Key(r, itemId);
             int i = save.researchDeliveryKeys.IndexOf(key);
             if (i < 0)
             {

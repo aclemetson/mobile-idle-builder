@@ -66,6 +66,10 @@ namespace MobileIdleBuilder
                  "Survives prestige: ResearchDeliveries.")]
         public RecipeIngredient[] deliveries;
 
+        [Tooltip("Engineering stages (2026-12-17): items another world must make and deliver to its own Demon or Calorimeter " +
+                 "before this research can start. Asked again every run: ResearchDeliveries.WorldDone.")]
+        public RecipeIngredient[] worldDeliveries;
+
         [Tooltip("Physics lattice L6: dialogue played once per save, the first time this research completes " +
                  "(ResearchIntros). Empty = none.")]
         public string introDialogueId;

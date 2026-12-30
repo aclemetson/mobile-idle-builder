@@ -26,6 +26,14 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
+        public void ShouldShow_NewPlayer_False()
+        {
+            // g10: a fresh install got "we've adjusted some game values" over the Architect's first line.
+            Assert.IsFalse(GameUpdateNotice.ShouldShow("2026-06-24T12:00:00Z", null, newPlayer: true));
+            Assert.IsFalse(GameUpdateNotice.ShouldShow("2026-06-24T12:00:00Z", "2026-06-20T12:00:00Z", newPlayer: true));
+        }
+
+        [Test]
         public void ShouldShow_RemoteEqualsSaved_False()
         {
             Assert.IsFalse(GameUpdateNotice.ShouldShow("2026-06-24T12:00:00Z", "2026-06-24T12:00:00Z"));

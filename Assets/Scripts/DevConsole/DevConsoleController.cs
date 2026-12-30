@@ -439,6 +439,22 @@ namespace MobileIdleBuilder.Dev
             // ── crew world workers and payroll (C2c) ─────────────────────────
             CrewDevCommands.Register(_registry);
 
+            // ── performance readout (#958 items 2 and 5: measure on a phone) ──
+            _registry.Register("perf", "Show the performance readout (frame, script and main-thread ms, GC, building animations, inspector)",
+                _ => { PerfReadout.Show(); return "Readout on. 'perf uncap' lifts the frame cap, 'perf anim off' pauses building animations, 'perf off' hides it."; });
+            _registry.Register("perf off", "Hide the performance readout (restores the frame cap and building animations)",
+                _ => { PerfReadout.Hide(); return "Readout off."; });
+            _registry.Register("perf uncap", "Lift the frame-rate cap while measuring (restored by 'perf cap' or 'perf off')",
+                _ => { PerfReadout.Show(); PerfReadout.Uncap(true); return "Frame cap lifted (120 fps target, vsync off)."; });
+            _registry.Register("perf cap", "Restore the frame-rate cap",
+                _ => { PerfReadout.Uncap(false); return "Frame cap restored."; });
+            _registry.Register("perf copy", "Copy the readout and the device details to the clipboard (paste them into chat or a bug report)",
+                _ => { string r = PerfReadout.Report(); GUIUtility.systemCopyBuffer = r; return "Copied:\n" + r; });
+            _registry.Register("perf anim <on|off>", "Switch every building's animation script on or off, to measure what they cost (#958 item 2)",
+                a => a[0] == "on" || a[0] == "off"
+                    ? $"{PerfReadout.SetAnimations(a[0] == "on")} building scripts switched {a[0]}." + (PerfReadout.Visible ? "" : " Type 'perf' to see the readout.")
+                    : "Error: use 'perf anim on' or 'perf anim off'.");
+
             // ── local notifications (docs/runbooks/notifications-device-testing.md) ──
             _registry.Register("notif status", "Notification flag / toggle / OS permission / active state",
                 _ => NotificationService.Instance?.DevStatus() ?? "Error: NotificationService not running.");
@@ -783,7 +799,7 @@ namespace MobileIdleBuilder.Dev
                     if (save == null) return "Error: no save loaded.";
                     var r = System.Array.Find(ResearchDeliveries.All, x => x != null && x.id == args[0]);
                     if (r == null) return $"Error: research '{args[0]}' not found.";
-                    if (!ResearchDeliveries.Needs(r)) return $"Research '{r.id}' needs no deliveries.";
+                    if (!ResearchDeliveries.Needs(r) && !ResearchDeliveries.NeedsWorld(r)) return $"Research '{r.id}' needs no deliveries.";
                     ResearchDeliveries.Complete(save, r);
                     SaveManager.Instance.SaveLocal();
                     return $"Delivered the pack for '{r.id}'.";
@@ -1338,8 +1354,9 @@ namespace MobileIdleBuilder.Dev
 
                     SaveManager.Instance?.SaveLocal();
 
+                    // Before place_conveyor the player has built nothing, so there is no layout to miss.
                     string gridNote = idx >= 31
-                        ? " (grid preset not yet captured — place buildings manually if needed)"
+                        ? " This step has no saved layout, so the grid was left as it was: place the buildings yourself."
                         : string.Empty;
 
                     return $"Skipped to '{canonicalId}' [{idx}]. Entropy: {entropy}e. " +
@@ -1619,6 +1636,11 @@ namespace MobileIdleBuilder.Dev
                       $"{File.GetLastWriteTime(Path.Combine(SnapshotDir, VisitReturnName + ".json")):g}."
                     : "Not visiting. 'visit <snapshot>' or 'visit world <id>' saves a return point first.");
 
+            _registry.Register("tutorial fresh", "Save a return point, then play from a first install: a brand-new save (same account), main tutorial from step 0; 'visit return' comes back",
+                _ => FreshInstallVisit());
+
+            RegisterSeasonCommands();
+
             _registry.Register("tutorial worlds", "List every world's tutorial and the two ways to jump to it",
                 _ => TutorialWorlds());
 
@@ -1740,12 +1762,97 @@ namespace MobileIdleBuilder.Dev
             return "Returning to the game as it was before your visit...";
         }
 
+        // ── Seasons (#642) ───────────────────────────────────────────────────
+
+        private void RegisterSeasonCommands()
+        {
+            _registry.Register("season", "Season status: on/off, which season, day and week, points, tier, claimable tiers",
+                _ => SeasonStatus());
+            _registry.Register("season on", "Turn seasons on for this session (as if season.enabled were on); 'season off' goes back to the flag",
+                _ => { FeatureFlags.SeasonEnabledOverride = true; SeasonService.Instance?.Reload(); return "Seasons on for this session.\n" + SeasonStatus(); });
+            _registry.Register("season off", "Seasons follow the season.enabled flag again",
+                _ => { FeatureFlags.SeasonEnabledOverride = null; SeasonService.Instance?.Reload(); return "Seasons follow the flag again.\n" + SeasonStatus(); });
+            _registry.Register("season start", "Start the season today (day 1), keeping its progress",
+                _ => SeasonStart(0));
+            _registry.Register("season day <n>", "Move to day n of the season (1-14): the season starts n-1 days ago",
+                args => int.TryParse(args[0], out int day) && day >= 1 ? SeasonStart(day - 1) : "Error: a day number from 1, e.g. season day 8");
+            _registry.Register("season points <n>", "Add n points to the track (negative takes them away)",
+                args =>
+                {
+                    if (!int.TryParse(args[0], out int pts)) return "Error: a whole number, e.g. season points 300";
+                    var svc = SeasonService.Instance;
+                    if (svc?.Definition == null) return "No season definition (see the log).";
+                    svc.DevAddPoints(pts);
+                    return SeasonStatus();
+                });
+            _registry.Register("season reset", "Forget this season's points, tasks and claims (the start day stays)",
+                _ => { SeasonService.Instance?.DevReset(clearStart: false); return SeasonStatus(); });
+            _registry.Register("season reset all", "Forget this season's progress and the dev start day (back to the definition's dates)",
+                _ => { SeasonService.Instance?.DevReset(clearStart: true); return SeasonStatus(); });
+            _registry.Register("season reload", "Read the season definition again (Remote Config season.def, else Resources/Seasons)",
+                _ => { SeasonService.Instance?.Reload(); return SeasonStatus(); });
+            _registry.Register("season sync", "Send the finished stages to the season server now and take its points (the result shows in the log and the next status)",
+                _ => { var svc = SeasonService.Instance; if (svc == null) return "No season service."; var sync = svc.SyncAsync(); return "Syncing with the season server; run `season` in a moment."; });
+        }
+
+        private static string SeasonStart(int daysAgo)
+        {
+            var svc = SeasonService.Instance;
+            if (svc?.Definition == null) return "No season definition (see the log).";
+            svc.DevStart(daysAgo);
+            return SeasonStatus();
+        }
+
+        private static string SeasonStatus()
+        {
+            var svc = SeasonService.Instance;
+            if (svc == null) return "SeasonService is not running.";
+            var def = svc.Definition;
+            var sb = new StringBuilder();
+            sb.AppendLine($"Seasons: {(FeatureFlags.SeasonEnabled ? "ON" : "off")} (flag season.enabled{(FeatureFlags.SeasonEnabledOverride.HasValue ? ", dev override" : "")})");
+            if (def == null) { sb.Append("No valid season definition (see the log)."); return sb.ToString(); }
+            svc.Prepare();
+            var st = svc.State;
+            sb.AppendLine($"Season: {def.id} \"{def.name}\" from {svc.DefinitionSource}");
+            if (svc.TryStart(out var start))
+                sb.AppendLine($"Starts {SeasonRules.DayKey(start)}{(string.IsNullOrEmpty(st?.devStartUtc) ? "" : " (dev start)")}, {def.days} days; live: {svc.IsLive}; day {svc.Day}, week {svc.Week}, {SeasonPanelView.Countdown(svc.TimeLeft)} left");
+            if (st != null)
+            {
+                int reached = SeasonRules.TierReached(def, st.points);
+                sb.AppendLine($"Points: {st.points} (tier {reached}/{SeasonRules.TierCount(def)}); claimed: {st.claimed.Count}; claimable: {SeasonRules.ClaimableCount(def, st)}; idle snapshots deliver {SeasonService.ItemRate(SaveManager.Instance?.Current):0.##} items/s at 100% (other worlds count it in full while you play, idle at the idle rate)");
+                var svcS = SeasonService.Instance;
+                sb.AppendLine(svcS != null && svcS.ServerMode
+                    ? $"Server: keeps points and claims; band {st.band}; {st.pendingReports.Count} stage(s) waiting to send; seeded {st.serverSeeded}; last error \"{svcS.LastServerError}\""
+                    : "Server: off for a dev-console start (points and claims stay on this device)");
+                var today = new List<string>();
+                foreach (var t in svc.TodaysDailies) today.Add($"{t.id} {SeasonRules.Get(st.progress, SeasonRules.DailyPrefix + t.id)}/{SeasonServerRules.StagesFor(t, st.band)[0]}");
+                sb.Append("Today: " + string.Join(", ", today));
+            }
+            return sb.ToString();
+        }
+
         /// <summary>
         /// 'visit world &lt;id&gt;': saves a return point, then sets the game up to try a world as a first
         /// arrival: the world (and its sites) unlocked, travelled to, its buildings and channels removed
         /// (fields stay), and its own tutorial reset to the start. Reloads the scene so everything
         /// (tutorial overlay included) starts clean. Accepts a world id, its short name or its index.
         /// </summary>
+        private string FreshInstallVisit()
+        {
+            var sm = SaveManager.Instance;
+            if (sm?.Current == null) return "Error: SaveManager not ready.";
+            string saved = SaveVisitReturnPoint();
+            if (saved.StartsWith("Error")) return saved;
+
+            long startEntropy = GameBootstrap.Instance?.gameConfig != null ? GameBootstrap.Instance.gameConfig.startingEntropy : 0;
+            sm.DevReplaceCurrent(WorldVisit.FreshInstall(sm.Current.playerId, startEntropy));
+            SaveManager.ClearLiveRunState();
+            GridSaveService.Instance?.ClearGrid();
+            _inputField?.Blur();
+            SceneLoader.GoTo(SceneManager.GetActiveScene().name);
+            return $"{saved} Starting as a first install (main tutorial from step 0). 'visit return' brings you back.";
+        }
+
         private string VisitWorld(string key)
         {
             var svc = WorldService.Instance;

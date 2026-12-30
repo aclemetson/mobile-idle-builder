@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.BuildingSO
   id: deuterium_extractor
   displayName: Deuterium Extractor
-  description: Stands over two rows of quark fields and a row of lepton fields and
-    pulls whole Deuterium out of them, one a second. Turn it until its lepton end
-    covers the lepton fields.
-  icon: {fileID: 0}
+  description: Stands over two rows of quark fields and a row of electron fields
+    and pulls whole Deuterium out of them, one a second. Turn it until its electron
+    end covers the electron fields.
+  icon: {fileID: 21300000, guid: c9e951595d166ba4eb087f6d6979362a, type: 3}
   prefab: {fileID: 0}
   buildingId: 36
   tier: 1
@@ -131,4 +131,4 @@ MonoBehaviour:
   collectsDecayParticles: 0
   decayCollectionRate: 0
   codexEntry: 'Six fields under one roof: the quarks bind into a proton and a neutron
-    while the lepton fields supply the electron, so Deuterium leaves ready-made.'
+    while the electron fields supply the electron, so Deuterium leaves ready-made.'

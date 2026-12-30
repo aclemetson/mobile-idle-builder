@@ -165,6 +165,103 @@ namespace MobileIdleBuilder.PlayModeTests
                 "Once the save is applied, flush should mirror live ECS state (here: 0) back into the save");
         }
 
+        // ── Offline pay on returning from the background (#974) ─────────────────
+
+        [Test]
+        public void ReturnFromBackground_PaysOnce_IntoLiveEcs_AndSurvivesTheNextSave()
+        {
+            SpawnBridgeWiredToEcs(saveApplied: true);
+            var sm  = SaveManager.Instance;
+            var cfg = ScriptableObject.CreateInstance<GameConfigSO>();
+            string stampBefore = PlayerPrefs.GetString(SaveManager.BackgroundTimestampKey, "");
+            try
+            {
+                cfg.idleBaseMaxSeconds = 7200f;
+                cfg.idleAbsoluteMaxSeconds = 43200f;
+                cfg.idleBaseCollectionRate = 0.5f;
+                SetField(sm, "gameConfig", cfg);
+                _em.SetComponentData(_playerEntity, new PlayerProgressData { BaseCurrency = 9999 });
+                sm.Current.lastSaved = System.DateTime.UtcNow.ToString("o");   // nothing to pay from the last save
+                sm.Current.idleSnapshot = new IdleCollectionSnapshot
+                {
+                    chains = new System.Collections.Generic.List<IdleChainEntry>
+                    {
+                        new IdleChainEntry { itemId = 7,  itemsPerSecond = 1f, endsAtEntropySink = true,  baseSellValue = 2f },
+                        new IdleChainEntry { itemId = 42, itemsPerSecond = 1f, endsAtEntropySink = false, baseSellValue = 1f },
+                    }
+                };
+                string left = System.DateTime.UtcNow.AddSeconds(-100).ToString("o");
+
+                Resume(sm, left);
+                long ecs = _em.GetComponentData<PlayerProgressData>(_playerEntity).BaseCurrency;
+                Assert.AreEqual(9999L + 100L, ecs, 4L, "100 s x 1/s x 50% x 2 each, in the running game");
+                Assert.AreEqual(ecs, sm.Current.currentRun.baseCurrency, "and the same in the save");
+                Assert.AreEqual(50, HeldInEcs(42), 2);
+                Assert.IsEmpty(PlayerPrefs.GetString(SaveManager.BackgroundTimestampKey, ""), "the stamp is used up");
+
+                int items = HeldInEcs(42);
+                Resume(sm, left);   // the same departure again
+                Assert.AreEqual(ecs, _em.GetComponentData<PlayerProgressData>(_playerEntity).BaseCurrency, "paid once only");
+                Assert.AreEqual(items, HeldInEcs(42));
+
+                sm.SaveLocal();     // the full flush copies ECS over the save
+                Assert.AreEqual(ecs, sm.Current.currentRun.baseCurrency, "the next save keeps the payout");
+            }
+            finally
+            {
+                if (stampBefore.Length > 0) PlayerPrefs.SetString(SaveManager.BackgroundTimestampKey, stampBefore);
+                else                        PlayerPrefs.DeleteKey(SaveManager.BackgroundTimestampKey);
+                Object.DestroyImmediate(cfg);
+            }
+        }
+
+        static void Resume(SaveManager sm, string leftUtc)
+        {
+            PlayerPrefs.SetString(SaveManager.BackgroundTimestampKey, leftUtc);
+            typeof(SaveManager).GetMethod("OnReturnFromBackground", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(sm, null);
+        }
+
+        int HeldInEcs(int itemId)
+        {
+            int n = 0;
+            foreach (var slot in _em.GetBuffer<InventorySlot>(_playerEntity))
+                if (slot.ItemID == itemId) n += slot.Quantity;
+            return n;
+        }
+
+        // ── Purchases wait for a settled save (#970) ────────────────────────────
+
+        [Test]
+        public void SettledSave_OnlyAfterTheCloudCheck()
+        {
+            SpawnBridgeWiredToEcs(saveApplied: true);
+            var sm = SaveManager.Instance;
+            Assert.IsNull(IAPService.SettledSave(sm), "the cloud save may still replace this one");
+            SetProp(sm, "CloudReconcileDone", true);
+            Assert.AreSame(sm.Current, IAPService.SettledSave(sm));
+            SetProp(sm, "AwaitingSaveChoice", true);
+            Assert.IsNull(IAPService.SettledSave(sm), "the player is still choosing a save");
+        }
+
+        [Test]
+        public void AwardCrystals_NeedsASave_AndRemembersTheTransactionOnDisk()
+        {
+            var go = new GameObject("PremiumShopService");
+            try
+            {
+                ClearSingleton(typeof(SaveManager));   // an earlier fixture may have left one behind
+                var shop = go.AddComponent<PremiumShopService>();
+                Assert.IsFalse(shop.AwardCrystals(600, IAPService.ProductCrystals600, "tx1"), "no save: nothing granted");
+
+                SpawnBridgeWiredToEcs(saveApplied: false);
+                Assert.IsTrue(shop.AwardCrystals(600, IAPService.ProductCrystals600, "tx1"));
+                var onDisk = JsonUtility.FromJson<SaveData>(File.ReadAllText(_savePath));
+                Assert.AreEqual(600L, onDisk.paidCurrency);
+                Assert.IsTrue(PremiumShopService.WasGranted(onDisk, "tx1"), "the id is saved with the crystals");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         // ── Helpers ─────────────────────────────────────────────────────────────
 
         // Null the inherited SingletonMonoBehaviour<T>.Instance static so it can't leak across fixtures.

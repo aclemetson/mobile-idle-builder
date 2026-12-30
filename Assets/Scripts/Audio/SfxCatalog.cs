@@ -18,7 +18,7 @@ namespace MobileIdleBuilder
         ResearchStart, ResearchDone, Discover, TutorialStep, FirstCarbon, CyclotronKick, Expand, DysonSegment,
         WorldUnlock, WorldSwitch,
         // Meta
-        TournamentEnter, TournamentResult, Manager /* unused since C1 */,
+        TournamentEnter, TournamentResult,
     }
 
     /// <summary>Looping beds under the music (<see cref="SfxAmbience"/>).</summary>
@@ -103,7 +103,6 @@ namespace MobileIdleBuilder
 
             [SfxId.TournamentEnter] = new SfxDef("tourney",        0.55f, 1.00f),
             [SfxId.TournamentResult]= new SfxDef("tourney_up",     0.65f, 1.00f),
-            [SfxId.Manager]         = new SfxDef("manager",        0.55f, 0.30f),
         };
 
         static readonly Dictionary<SfxLoop, (string clip, float volume)> s_Loops = new()

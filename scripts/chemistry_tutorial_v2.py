@@ -175,7 +175,7 @@ STEPS = [
          {"dialogue_id": "chem_tut_flow"}),
 ]
 
-# Replace the steps inside world_tutorials (written by chemistry_tutorial.py).
+# Replace the steps inside world_tutorials (first written by a one-shot script, since deleted).
 key = '\n  "world_tutorials": ['
 s = g.text.index(key) + len(key) - 1
 e = _scan_close(g.text, s)

@@ -41,7 +41,9 @@ namespace MobileIdleBuilder
         EntityQuery _query;
         World  _queryWorld;
 
+#if DEVELOPMENT_BUILD || UNITY_EDITOR   // a diagnostic: it reads every crafting building every frame, so players don't run it
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+#endif
         static void Create() => DontDestroyOnLoad(new GameObject(nameof(IdleParityProbe), typeof(IdleParityProbe)));
 
         void Awake()
@@ -85,7 +87,7 @@ namespace MobileIdleBuilder
             using (var entities = _query.ToEntityArray(Allocator.Temp))
                 foreach (var e in entities)
                 {
-                    if (em.GetBuffer<RecipeInputSlot>(e).Length == 0) continue;   // collectors and pools
+                    if (em.GetBuffer<RecipeInputSlot>(e, isReadOnly: true).Length == 0) continue;   // collectors and pools
                     var cell = em.GetComponentData<GridPosition>(e).Cell;
                     var key  = new Vector2Int(cell.x, cell.y);
                     var p    = em.GetComponentData<RecipeProcessData>(e);

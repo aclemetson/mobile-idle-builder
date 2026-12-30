@@ -42,13 +42,6 @@ namespace MobileIdleBuilder
             return result;
         }
 
-        /// <summary>Electrons on the outermost shell (the ones drawn as beads).</summary>
-        public static int OuterElectrons(int z)
-        {
-            var shells = ShellOccupancy(z);
-            return shells.Length == 0 ? 0 : shells[shells.Length - 1];
-        }
-
         /// <summary>
         /// The numbers the energy-construct atom encodes (2026-11-29): the period (one ring each), valence electrons
         /// (sparks on the outer ring, from the outermost s and p subshells), the block of the last subshell filled
@@ -105,10 +98,6 @@ namespace MobileIdleBuilder
         }
 
         public static bool IsNoble(int z) => z is 2 or 10 or 18 or 36 or 54 or 86 or 118;
-
-        public static bool IsMetal(int z) =>
-            z is >= 3 and <= 4 or >= 11 and <= 13 or >= 19 and <= 32 or >= 37 and <= 51 or >= 55 and <= 84
-              or >= 87 and <= 118;
 
         /// <summary>
         /// The element tile's border colour: the nuclear regime that creates the element (matches

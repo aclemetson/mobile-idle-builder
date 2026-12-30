@@ -65,10 +65,7 @@ functional gain. Do these steps when you are ready to ship ads.
 
 - The package's Gradle dependencies are injected by the External Dependency Manager; no manual edit of
   `Assets/Plugins/Android/mainTemplate.gradle` should be needed. If a network adapter needs an extra
-  repo/dependency, add it there (next to the existing `play-services-auth` line).
-- The Google Sign-In support library (`google-signin-support`) comes only from `Assets/GeneratedLocalRepo`, through the
-  same resolver. Don't put a second copy in `Assets/Plugins/Android`: the Gradle build then fails with
-  "Duplicate class com.google.googlesignin".
+  repo/dependency, add it there (next to the existing Android Resolver lines).
 - Google Play: declare the advertising ID. `play-services-ads-identifier` (pulled in by
   `Assets/LevelPlay/Editor/IronSourceSDKDependencies.xml`) merges the
   `com.google.android.gms.permission.AD_ID` permission into the manifest, so LevelPlay's own

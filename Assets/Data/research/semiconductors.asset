@@ -15,7 +15,7 @@ MonoBehaviour:
   id: semiconductors
   displayName: Semiconductors
   description: 'Semiconductors: Silicon Metal, Semiconductor Wafer, Aerogel.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 7c4382382905f3247beebea12396cdc0, type: 3}
   branch: 2
   prerequisites:
   - {fileID: 11400000, guid: 57aa8ecd6478e5047b3ccbf84fa1775c, type: 2}
@@ -26,7 +26,9 @@ MonoBehaviour:
   requiredWorld: world_engineering
   world: world_engineering
   track: 0
-  requiredUpgrades: []
+  requiredUpgrades:
+  - upgradeId: furnace_heat
+    level: 4
   costBaseCurrency: 26000000000
   costPrestigeCurrency: 0
   moneyCost: 260000
@@ -36,6 +38,9 @@ MonoBehaviour:
   deliveries:
   - item: {fileID: 11400000, guid: 24398ca4d86eb704b8b607716a77000c, type: 2}
     quantity: 15
+  worldDeliveries:
+  - item: {fileID: 11400000, guid: 6d9f8b3ab58045d4bad8994bb958555b, type: 2}
+    quantity: 10
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: d6ce76d4b151ebb4380613cbbc11a559, type: 2}

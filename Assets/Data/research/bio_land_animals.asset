@@ -15,7 +15,7 @@ MonoBehaviour:
   id: bio_land_animals
   displayName: Life on Land
   description: Grow amphibians from fish, and reptiles from amphibians.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: bd000e08b06d02546b6003874e5d572f, type: 3}
   branch: 5
   prerequisites:
   - {fileID: 11400000, guid: 64cf24db251a66f4e8e0747f3e455336, type: 2}
@@ -26,14 +26,17 @@ MonoBehaviour:
   requiredWorld: 
   world: world_biology
   track: 0
-  requiredUpgrades: []
-  costBaseCurrency: 330000000
+  requiredUpgrades:
+  - upgradeId: quantum_yield
+    level: 4
+  costBaseCurrency: 1400000000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 1800
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 1e94af63c7eff484cb149758ede52870, type: 2}

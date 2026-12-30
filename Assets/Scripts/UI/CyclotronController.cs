@@ -32,6 +32,7 @@ namespace MobileIdleBuilder
         Button        _drawerButton;
         VisualElement _modal, _intro, _play, _result, _energyFill;
         Label         _introText, _status, _energyLabel, _timerLabel, _feedback, _resultText;
+        int           _energyShown = -1, _secondsShown = -1;   // what the two play labels say; -1 = write them again
         Label         _insightLabel, _boostUpText, _cooldownUpText;
         Button        _start, _boostUp, _cooldownUp;
         CyclotronView _view;
@@ -152,9 +153,12 @@ namespace MobileIdleBuilder
                 dt -= step;
             }
             _view?.Animate(Time.unscaledDeltaTime);
-            if (_energyFill != null) _energyFill.style.width = Length.Percent(_run.Energy * 100f);
-            if (_energyLabel != null) _energyLabel.text = Loc.Ui("Energy {0}%", Mathf.RoundToInt(_run.Energy * 100f));
-            if (_timerLabel != null) _timerLabel.text = $"{Mathf.CeilToInt(_run.TimeLeft)}s";
+            if (_energyFill != null) _energyFill.style.scale = new Scale(new Vector2(_run.Energy, 1f));   // scale skips layout
+            int energy = Mathf.RoundToInt(_run.Energy * 100f), seconds = Mathf.CeilToInt(_run.TimeLeft);
+            if (energy != _energyShown && _energyLabel != null) _energyLabel.text = Loc.Ui("Energy {0}%", energy);
+            if (seconds != _secondsShown && _timerLabel != null) _timerLabel.text = $"{seconds}s";
+            _energyShown  = energy;
+            _secondsShown = seconds;
             if (_feedbackLeft > 0f)
             {
                 _feedbackLeft -= Time.unscaledDeltaTime;
@@ -290,6 +294,7 @@ namespace MobileIdleBuilder
             if (!CyclotronProgress.TryStartRun(save, GameClock.UtcNow)) { RefreshIntro(save); return; }
             SaveManager.Instance?.SaveLocal();
             _run = new CyclotronRun();
+            _energyShown = _secondsShown = -1;
             if (_view != null) _view.Run = _run;
             if (_feedback != null) _feedback.text = Loc.Ui("Tap as it crosses the gap!");
             _feedbackLeft = 2f;

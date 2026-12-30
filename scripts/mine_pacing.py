@@ -28,7 +28,7 @@ STAGES = {
     "metal_task_1": {"protein": 55, "carbohydrate": 55, "lipid_membrane": 40},
     "metal_task_2": {"prokaryotic_cell": 10},
     "metal_task_3": {"tissue": 2, "organ": 1},
-    "metal_task_4": {"early_humans": 1},
+    "metal_task_4": {"mammal": 2},   # early_humans until 2026-12-17 (woven worlds: it now comes late in an Engineering run)
 }
 
 

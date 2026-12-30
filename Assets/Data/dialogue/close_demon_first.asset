@@ -14,7 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Good. Those electrons built your first entropy.
+    text: Good. That is your first entropy, the currency of this facility. Tapping
+      by hand is slow, so let's put a machine to work.
     portrait: {fileID: 0}
     pauseGame: 0
     highlightTarget: 

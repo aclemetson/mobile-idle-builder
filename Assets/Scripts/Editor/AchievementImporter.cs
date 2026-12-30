@@ -78,6 +78,10 @@ namespace MobileIdleBuilder.Editor
                 so.triggerType          = ParseEnum<AchievementTrigger>(def.triggerType);
                 so.triggerTargetId      = def.triggerTargetId ?? "";
                 so.triggerQuantity      = def.triggerQuantity;
+                so.lastRunShare         = def.lastRunShare;
+                so.optionalForBonus     = def.optionalForBonus;
+                so.line                 = def.line ?? "";
+                so.stage                = def.stage;
                 so.paidCurrencyReward   = def.paidCurrencyReward;
                 so.prestigeCurrencyReward = def.prestigeCurrencyReward;
 
@@ -132,6 +136,10 @@ namespace MobileIdleBuilder.Editor
             public string triggerType;
             public string triggerTargetId;
             public int    triggerQuantity;
+            public float  lastRunShare;
+            public bool   optionalForBonus;
+            public string line;
+            public int    stage;
             public int    paidCurrencyReward;
             public int    prestigeCurrencyReward;
             public bool   isHidden;

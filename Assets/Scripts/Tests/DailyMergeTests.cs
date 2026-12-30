@@ -35,17 +35,17 @@ namespace MobileIdleBuilder.Tests
         }
 
         [Test]
-        public void DailyTab_HasEveryOldChallengeTask()
+        public void DailyTab_HasEveryTask_SizedForADay()
         {
-            // The six old challenges (login, craft 50, craft 200, place 3, research 1, spend 500) plus Daily's own.
+            // The six old challenge tasks plus Daily's own, retuned 2026-12-17 so they take a day's play, not minutes.
             void Has(AchievementTrigger t, int qty) =>
                 Assert.IsTrue(Daily.Any(a => a.triggerType == t && a.triggerQuantity == qty), $"no daily {t} x{qty}");
             Has(AchievementTrigger.Login, 1);
-            Has(AchievementTrigger.CraftItem, 50);
-            Has(AchievementTrigger.CraftItem, 200);
-            Has(AchievementTrigger.PlaceBuilding, 3);
-            Has(AchievementTrigger.CompleteResearch, 1);
-            Has(AchievementTrigger.SpendEntropy, 500);
+            Has(AchievementTrigger.CraftItem, 300);
+            Has(AchievementTrigger.CraftItem, 1500);
+            Has(AchievementTrigger.PlaceBuilding, 10);
+            Has(AchievementTrigger.CompleteResearch, 10);
+            Has(AchievementTrigger.SpendEntropy, 100_000);
             Has(AchievementTrigger.Prestige, 1);
             Assert.IsTrue(Daily.Any(a => a.id == "daily_complete"), "the Day Well Spent bonus");
         }
@@ -56,6 +56,34 @@ namespace MobileIdleBuilder.Tests
             // The old panel paid 3 challenges x 15 crystals = 45 a day; the merged tab keeps that income.
             Assert.AreEqual(45, Daily.Sum(a => a.paidCurrencyReward));
         }
+
+        [Test]
+        public void JsonSource_MatchesTheAssets()
+        {
+            // The server pays from achievements.json and the app shows the assets; they drifted apart once (2026-12-17).
+            var json = System.IO.File.ReadAllText("Assets/Data/achievements.json");
+            var list = UnityEngine.JsonUtility.FromJson<JsonList>(json).achievements;
+            CollectionAssert.AreEquivalent(list.Select(j => j.id), _all.Select(a => a.id), "run Import Achievements");
+            foreach (var j in list)
+            {
+                var a = _all.First(x => x.id == j.id);
+                Assert.AreEqual(j.paidCurrencyReward, a.paidCurrencyReward, $"{j.id} reward");
+                Assert.AreEqual(j.triggerQuantity, a.triggerQuantity, $"{j.id} target");
+                Assert.AreEqual(j.lastRunShare, a.lastRunShare, $"{j.id} share");
+                Assert.AreEqual(j.optionalForBonus, a.optionalForBonus, $"{j.id} optional");
+                Assert.AreEqual(j.description, a.description, $"{j.id} description");
+            }
+        }
+
+        [System.Serializable] class JsonList { public JsonRow[] achievements; }
+        [System.Serializable] class JsonRow
+        {
+            public string id, description;
+            public int triggerQuantity, paidCurrencyReward;
+            public float lastRunShare;
+            public bool optionalForBonus;
+        }
+
         // Daily counting before the first prestige (and the rest waiting) is covered by AchievementResetTests.
     }
 }

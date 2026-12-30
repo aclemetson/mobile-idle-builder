@@ -194,16 +194,15 @@ namespace MobileIdleBuilder.Tests
         [Test]
         public void HUDSettingsSubController_QualityButtonStyles_OnlyActiveIsMarked()
         {
-            // Verify the static helper SetQualityActive via reflection or by checking the
-            // class-list contract on bare VisualElements (no MonoBehaviour lifecycle needed).
+            // The game's own helper on bare VisualElements (no MonoBehaviour lifecycle needed).
             var low    = new Button();
             var medium = new Button();
             var high   = new Button();
 
             // Simulate selecting Medium (quality=1)
-            SetQualityActive(low,    false);
-            SetQualityActive(medium, true);
-            SetQualityActive(high,   false);
+            HUDSettingsSubController.SetQualityActive(low,    false);
+            HUDSettingsSubController.SetQualityActive(medium, true);
+            HUDSettingsSubController.SetQualityActive(high,   false);
 
             Assert.IsFalse(low.ClassListContains("quality-btn--active"),   "Low must not be active");
             Assert.IsTrue(medium.ClassListContains("quality-btn--active"),  "Medium must be active");
@@ -217,14 +216,14 @@ namespace MobileIdleBuilder.Tests
             var medium = new Button();
             var high   = new Button();
 
-            SetQualityActive(low,    false);
-            SetQualityActive(medium, false);
-            SetQualityActive(high,   true);
+            HUDSettingsSubController.SetQualityActive(low,    false);
+            HUDSettingsSubController.SetQualityActive(medium, false);
+            HUDSettingsSubController.SetQualityActive(high,   true);
 
             // Now swap to Low
-            SetQualityActive(low,    true);
-            SetQualityActive(medium, false);
-            SetQualityActive(high,   false);
+            HUDSettingsSubController.SetQualityActive(low,    true);
+            HUDSettingsSubController.SetQualityActive(medium, false);
+            HUDSettingsSubController.SetQualityActive(high,   false);
 
             Assert.IsTrue(low.ClassListContains("quality-btn--active"),     "Low must be active after swap");
             Assert.IsFalse(high.ClassListContains("quality-btn--active"),   "High must be cleared after swap");
@@ -241,15 +240,6 @@ namespace MobileIdleBuilder.Tests
                 "Cleanup must be safe to call before Initialize");
 
             Object.DestroyImmediate(go);
-        }
-
-        // ── Helper mirrors the private static SetQualityActive ────────────────
-
-        private static void SetQualityActive(Button btn, bool active)
-        {
-            if (btn == null) return;
-            if (active) btn.AddToClassList("quality-btn--active");
-            else        btn.RemoveFromClassList("quality-btn--active");
         }
     }
 }

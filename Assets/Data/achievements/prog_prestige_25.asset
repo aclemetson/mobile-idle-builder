@@ -16,11 +16,15 @@ MonoBehaviour:
   displayName: Quantum Looper
   description: Complete 25 prestige runs.
   icon: {fileID: 0}
-  isHidden: 1
+  isHidden: 0
   category: 0
   triggerType: 4
   triggerTargetId: 
   triggerQuantity: 25
+  lastRunShare: 0
+  optionalForBonus: 0
+  line: prestige
+  stage: 3
   rewards: []
   paidCurrencyReward: 75
   prestigeCurrencyReward: 0

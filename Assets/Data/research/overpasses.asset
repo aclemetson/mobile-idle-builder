@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Overpasses I
   description: Raise a belt over others. While drawing a belt, tap Up to lay the
     next straight stretch as an overpass that crosses up to 4 tiles of belts.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 812bffa2f9844290a7e95be94477389a, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: c1ac57b44a99040488d5ed040b5e8782, type: 2}
@@ -37,6 +37,7 @@ MonoBehaviour:
   - type: 3
     value: 4
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []

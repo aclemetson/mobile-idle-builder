@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Belt Filters
   description: Sort items where a belt splits. Hold a belt, then tap the box beside
     a side to pick the one item that goes that way; empty boxes take everything else.
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 41dbdbbed9b74c13884e0efcf64f8846, type: 3}
   branch: 3
   prerequisites:
   - {fileID: 11400000, guid: aebb3fe660204d04a94ce55afc25ce0d, type: 2}
@@ -28,7 +28,7 @@ MonoBehaviour:
   world: world_physics
   track: 1
   requiredUpgrades: []
-  costBaseCurrency: 1600000
+  costBaseCurrency: 400000
   costPrestigeCurrency: 0
   moneyCost: 0
   durationSeconds: 900
@@ -37,6 +37,7 @@ MonoBehaviour:
   - type: 11
     value: 1
   deliveries: []
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems: []
   unlocksRecipes: []

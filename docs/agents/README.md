@@ -2,7 +2,7 @@
 
 Layered, token-efficient context for AI coding sessions on this repo. Read this file + `architecture.md` first (always), then ONLY the deep-dive docs the routing table names for your task. Do not re-explore the codebase for facts these docs already state. CLAUDE.md (auto-loaded) holds the workflow rules and recurring pitfalls — it is not duplicated here.
 
-> Verified against: `release/0.6`, 2026-12-08 (routing paths and task index; managers retired in C1; crew trucks C5a); crew world row and `crew-world.md` added 2026-12-09 (C10d, `integration/engineering` at `ecbe986d`).
+> Verified against: `release/0.6`, 2026-12-08 (routing paths and task index; managers retired in C1; crew trucks C5a); crew world row and `crew-world.md` added 2026-12-09 (C10d, `integration/engineering` at `ecbe986d`); task index, seasons routing row and archived crew briefs: release/0.8, 2026-12-29 (audit #1060/#1057 fixes).
 
 ## Routing table
 
@@ -12,15 +12,16 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | items / recipes / buildings / research / new content type / game_data.json | `data-pipeline.md` |
 | elements / isotopes / particles / fusion / fission / fissile fields / periodic table | `elements-and-isotopes.md` |
 | worlds / tracks / chemistry / biology / organic compounds / a second or third map | `chemistry-biology.md` |
-| crew world / Engineering (workers, payroll, trucks, power, wear, heat, the Dyson Sphere, crew tutorial and hints, crew dev commands) | `crew-world.md` first, then `economy-balance.md` ("Crew ..." sections), `save-system.md` (crew fields) and `../testing/engineering-playtest.html` (the checklist). The `tasks/crew-c*.md` briefs are history: where they disagree with the code or `crew-world.md`, the code wins |
+| crew world / Engineering (workers, payroll, trucks, power, wear, heat, the Dyson Sphere, crew tutorial and hints, crew dev commands) | `crew-world.md` first, then `economy-balance.md` ("Crew ..." sections), `save-system.md` (crew fields) and `../testing/engineering-playtest.html` (the checklist). The crew task briefs (`tasks/archive/crew-c*.md`; the C0 spike results stay in `tasks/crew-c0-spike-results.md`) are history: where they disagree with the code or `crew-world.md`, the code wins |
 | save fields, persistence, cloud, offline earnings, timed effects | `save-system.md` |
 | OS notifications (local reminders), notification permission, Android channels, iOS badge | `notifications.md` |
-| HUD, panels, UXML/USS, sub-controllers | `ui-toolkit.md` |
+| HUD, panels, UXML/USS, sub-controllers | `ui-toolkit.md` (research tree tiles and pictures: also `tasks/feature-research-tree-icons.md`) |
 | ECS systems, components, authoring, Mono↔ECS, multipliers/bonuses | `ecs-patterns.md` |
 | balance numbers, currencies, costs, formulas | `economy-balance.md` (values and research costs are generated: "Derived economy") |
 | remote toggles, feature gating, kill-switches, env-specific behavior | `feature-flags.md` |
 | live-ops game data packs, Cloud Content Delivery (CCD), balance changes without a build (#530) | `../design/live-ops-game-data.md` + `feature-flags.md` ("Game-data overrides") |
 | QA builds, the `qa` UGS environment, external testers, Release QA | `../runbooks/qa-environment.md` + `feature-flags.md` |
+| changing balance on a live build (data packs, overrides, rollback, A/B) | `../runbooks/live-ops-data.md` + `feature-flags.md` |
 | Social posting (self-hosted Postiz on server-windows, `tools/postiz/`) | `../runbooks/postiz-self-host.md` + `../marketing/studio-brand.md` section 5 |
 | marketing, social handles, bios, studio website/email, Clemtek Softworks brand | `../marketing/studio-brand.md` (studio-level) + `../marketing/marketing-plan.md` (Quantum Foundry) |
 | telemetry, analytics events, player data collection, balancing dashboards | `analytics.md` |
@@ -30,11 +31,11 @@ Layered, token-efficient context for AI coding sessions on this repo. Read this 
 | building/structure visuals, procedural meshes, shaders, art direction | `visual-design.md` |
 | rewarded ads, ad SDK, LevelPlay go-live | `../runbooks/levelplay-ads-setup.md` |
 | PvE tournaments, leagues, player names, item stars, Cloud Code module | `tasks/feature-pve-tournaments.md` + `../runbooks/pve-backend-setup.md` |
+| seasons / live events / season pass / season rewards | `tasks/feature-live-events.md` + `save-system.md` ("Seasons") + `notifications.md` (season kinds) + `analytics.md` (season events) |
 | player support in the Unity Cloud dashboard (ban, delete, logs), account deletion | `../runbooks/player-support.md` + `tasks/feature-account-deletion.md` |
 | redeem codes (Settings > Redeem Code, making codes, `RedeemCode` Cloud Code) | `tasks/feature-redeem-codes.md` + `../runbooks/redeem-codes.md` |
-| `tasks/feature-physics-lattice.md` — Physics lattice (scenario D): wider item tree, Deuterium Extractor, stacking, research deliveries | L1-L6 on release/0.6; owner play test pending | L (six steps) |
 | sign-in providers (Google, Sign in with Apple), account linking | `save-system.md` (Cross-device saves) + `tasks/feature-sign-in-with-apple.md` + `../runbooks/sign-in-with-apple-setup.md` |
-| player-facing text, translations, language picker | `tasks/feature-localization.md` |
+| player-facing text, translations, language picker | `tasks/archive/feature-localization.md` |
 | any code change (before committing) | `testing.md` |
 | AI playtests (agent plays in the Editor via MCP), playtest briefs, fixtures, `playtest_*` tools | `../../Playtests/README.md` |
 
@@ -46,15 +47,17 @@ Each task file opens with its own Required-reading line and a Status line; updat
 
 | Task | Status | Size |
 |---|---|---|
+| `tasks/feature-live-events.md` — seasons: tasks, points, free + premium track, relics, cosmetics, Remote Config gates per environment (#642, l4a/l4b/l4) | phase 2 (server points and claims, bands, results card) built 2026-12-23 on top of version 1 (2026-12-22, free track, `season.enabled`); next: Season 1 in the closed beta (l4b), pass (l4) | XL (6 phases) |
 | `tasks/feature-worlds-chem-bio.md` — Chemistry & Biology tracks (worlds) | P6 merged (#691-#696); owner hand test pending | XL (5 phases + deferred re-tier) |
+| Other languages (p4, follow-up of `tasks/archive/feature-localization.md`) | planned for March, once the UI settles | M |
 | `tasks/feature-pve-tournaments.md` — weekly 24h league tournaments (UGS Cloud Code), nicknames, item stars | on develop (phase 6 via #652) | XL (6 phases) |
-| `tasks/feature-localization.md` — player-facing text (`Loc.Ui`), language picker, Spanish, translations (f7) | done 2026-12-03 (f7, #705 #712); other languages in March | L (four PRs) |
 | `tasks/feature-economy-crystals.md` — server-held Crystals (Cloud Code + Cloud Save balance, checked grants, Google Play receipt checks) behind `economy.enabled` | code complete (PRs #612-#617), rollout pending (settings item + flag) | XL (6 PRs) |
 | `tasks/feature-chem-cycles.md` — Chemistry cycles (water, methane, nitrogen, methanol, photosynthesis) + Storage building (Chemistry only, #783), loop pay 1.5x wage | on develop; later cycles not yet played | XL (5 PRs) |
-| `tasks/feature-chem-acids-bases.md` — uses for the mined salts: Lime Cycle (quicklime), acid + base -> salt recipes, bone mineral in Path to Biology stage 3; `ChemFormula` parentheses | built 2026-12-08 (`feat/chem-lime-cycle`); play check pending | M (1-2 PRs) |
-| `tasks/feature-sign-in-with-apple.md` — Sign in with Apple on iOS (#564): link/switch like Google, Settings button, Cloud Code token revocation on account deletion | on develop (#731); device check pending | M (2 PRs) |
+| `tasks/feature-chem-acids-bases.md` — uses for the mined salts: Lime Cycle (quicklime), acid + base -> salt recipes, bone mineral (no longer in Path to Biology stage 3); `ChemFormula` parentheses | on develop (#885, 2026-12-09) | M (1-2 PRs) |
+| `tasks/feature-sign-in-with-apple.md` — Sign in with Apple on iOS (#564): link/switch like Google, Settings button, Cloud Code token revocation on account deletion | on develop (#731); device check passed 2026-11-29 | M (2 PRs) |
 | `tasks/feature-account-deletion.md` — Settings "Delete account" (store requirement) + Cloud Code `DeleteMyData` | on develop (#731); device check pending | M |
-| `tasks/feature-redeem-codes.md` — Settings > Redeem Code (#569): server-checked codes, once per account on every device, sign-in required, `scripts/redeem_codes.py` | built 2026-12-06 on feat/569-redeem-codes; module deploy + device check pending | S-M |
+| `tasks/feature-research-tree-icons.md` — research tree as same-size picture tiles + details card under the tree (p15), `ResearchIcons` picture rule, research `icon` field | on release/0.8 (#963), new art included; phone look pending | M (1 wk) |
+| `tasks/feature-redeem-codes.md` — Settings > Redeem Code (#569): server-checked codes, once per account on every device, sign-in required, `scripts/redeem_codes.py` | on develop (#760); production module deploy pending | S-M |
 
 ### Done (`tasks/archive/`)
 
@@ -83,6 +86,9 @@ Kept as a record of how each feature was specified. They describe the code at th
 | `tasks/archive/feature-full-input-autosell.md` - items reaching a full input are sold at the Surplus Brokerage rate | done (merged) | M |
 | `tasks/archive/feature-belt-speed-research.md` - Transportation I/II as x2/x4 belt speed tiers | done (merged) | M |
 | `tasks/archive/feature-cyclotron-kick.md` - post-Carbon pacing: Foundations ramp + Cyclotron Kick minigame (timed entropy boost + Insight upgrades) | done, testing (merged) | L |
+| `tasks/archive/feature-physics-lattice.md` - Physics lattice (scenario D): wider item tree, Deuterium Extractor, stacking, research deliveries | done (#747); closed by the owner 2026-12-11 | L (six steps) |
+| `tasks/archive/feature-localization.md` - player-facing text (`Loc.Ui`), language picker, Spanish, translations (f7) | done 2026-12-03 (f7, #705 #712) | L (four PRs) |
+| `tasks/archive/feature-metallurgy-workers.md` + `tasks/archive/crew-c*.md`, `c13-hide-crew-worlds.md`, `engineering-world-handoff.md` - the crew world (Engineering), C1-C13 | done, shipped; current reference `crew-world.md` (the C0 spike results stay in `tasks/crew-c0-spike-results.md`) | XL |
 
 Session prompt format: *"Read docs/agents/README.md, then implement docs/agents/tasks/feature-X.md."*
 

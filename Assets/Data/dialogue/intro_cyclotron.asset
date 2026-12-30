@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.DialogueSO
   lines:
   - speakerName: The Architect
-    text: Your second prestige has charged the Cyclotron. Open it from the menu.
+    text: Your first Carbon has charged the Cyclotron. Open it from the menu.
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

@@ -41,7 +41,10 @@ namespace MobileIdleBuilder
         static bool InFlight => UnityEngine.Time.realtimeSinceStartup < s_inFlightUntil;
 
         /// <summary>Device clock minus server clock at the last sync (positive = phone is ahead).</summary>
-        public static TimeSpan LastSkew { get; private set; }
+        public static TimeSpan LastSkew { get; internal set; }
+
+        /// <summary>Server time as measured, without the dev offset or the test seam; null until synced. GameClock runs on it.</summary>
+        internal static DateTime? Measured => s_synced ? s_anchorUtc + s_sinceAnchor.Elapsed : (DateTime?)null;
 
         /// <summary>Test seam: when set, <see cref="UtcNow"/> returns this and no network call is made.</summary>
         internal static Func<DateTime?> TestNowOverride;

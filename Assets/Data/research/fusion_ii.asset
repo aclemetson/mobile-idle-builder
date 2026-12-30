@@ -15,7 +15,7 @@ MonoBehaviour:
   id: fusion_ii
   displayName: Stellar Forge
   description: 'Fluorine, Neon and Sodium: the forge heats up.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: e0319417cc13fbe4e98c3bc7cf61b083, type: 3}
   branch: 4
   prerequisites:
   - {fileID: 11400000, guid: e28b5908e0980ee4582cacc698ade90d, type: 2}
@@ -40,6 +40,7 @@ MonoBehaviour:
     quantity: 150
   - item: {fileID: 11400000, guid: 7ccf03d0ad1be2d4a9a061bbe7f99d2d, type: 2}
     quantity: 150
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: e6ba63c2e5deb7d41b3d61d79e8aaaa5, type: 2}

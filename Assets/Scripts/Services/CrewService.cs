@@ -8,7 +8,7 @@ using UnityEngine;
 namespace MobileIdleBuilder
 {
     /// <summary>
-    /// The crew world's workers, payroll and strikes (C2c; docs/agents/tasks/crew-c2c-workers-payroll.md). The roster
+    /// The crew world's workers, payroll and strikes (C2c; docs/agents/tasks/archive/crew-c2c-workers-payroll.md). The roster
     /// lives in <c>save.currentRun.crew</c> (so a prestige, which rebuilds the run, empties it); the rules are in
     /// <see cref="CrewRules"/>. This service wraps them with the money wallet, the placed buildings and the factory clock:
     /// <list type="bullet">
@@ -1100,6 +1100,7 @@ namespace MobileIdleBuilder
                 },
                 (item, qty) => CrewTrucks.OrderPay(cfg, qty, CrewItems.MoneyValue(item), CrewItems.Depth(item)));
             run.crewTruckRng = _rng.State;
+            SeasonService.CreditDelivered(r.Shipped);   // shipped orders are the crew world's deliveries (#642)
             if (r.Earned > 0d)
             {
                 MoneyWallet.Earn(_moneyQuery, r.Earned);

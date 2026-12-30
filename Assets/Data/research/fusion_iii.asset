@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Oxygen Burning
   description: 'Oxygen burning: Sulfur from two Oxygen, Argon from Neon and Oxygen,
     Phosphorus and Chlorine by capture.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 1456ea83626e65948b9b70ff599ba8d3, type: 3}
   branch: 4
   prerequisites:
   - {fileID: 11400000, guid: aebb3fe660204d04a94ce55afc25ce0d, type: 2}
@@ -43,6 +43,7 @@ MonoBehaviour:
     quantity: 60
   - item: {fileID: 11400000, guid: 31333edf10e38474c90fafe8f7d578e3, type: 2}
     quantity: 60
+  worldDeliveries: []
   introDialogueId: 
   unlocksItems:
   - {fileID: 11400000, guid: 1ee670598b76c72439e7169644de8bb6, type: 2}

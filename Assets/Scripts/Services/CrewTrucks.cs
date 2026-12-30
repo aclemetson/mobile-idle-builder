@@ -49,11 +49,12 @@ namespace MobileIdleBuilder
     {
         public double Earned;     // pay from the trucks that filled and left
         public int    Paid;       // how many trucks that was
+        public int    Shipped;    // items those trucks carried away (the season's deliveries)
         public int    NewOrders;  // how many trucks came back with an order
     }
 
     /// <summary>
-    /// The crew world's truck dock rules (C5a; docs/agents/tasks/crew-c5a-trucks-dock.md), pure and unit-tested. They mirror
+    /// The crew world's truck dock rules (C5a; docs/agents/tasks/archive/crew-c5a-trucks-dock.md), pure and unit-tested. They mirror
     /// <c>EngSim.Trucking</c>, <c>NewOrder</c>, <c>OrderItems</c>, <c>OrderPay</c> and the spot sale in <c>Payday</c> (the numbers
     /// the crew sim tuned). <see cref="CrewService"/> wraps them with the wallet, the dock's buffers and the loaders.
     /// <list type="bullet">
@@ -236,6 +237,7 @@ namespace MobileIdleBuilder
                 {
                     result.Earned += pay != null ? pay(t.item, t.qty) : 0d;
                     result.Paid++;
+                    result.Shipped += t.qty;
                     t.leave = LeaveDelay(trucks, t, bays);
                     t.away = t.trip = Staggered(trucks, t, bays, c.TruckTurnaround);
                     t.item = ""; t.qty = 0; t.loaded = 0; t.loadAcc = 0f; t.next = "";

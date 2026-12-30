@@ -15,8 +15,6 @@ namespace MobileIdleBuilder
 
         /// <summary>The research whose prerequisites mark the first wall: the player can see Oxygen's research.</summary>
         public const string OxygenWallResearch = "cno_cycle";
-        public const string IronResearch       = "iron_convergence";
-        public const string EcosystemResearch  = "ecosystems";
 
         /// <summary>What opens each tier, shown on its locked rows (index = tier).</summary>
         // loc:begin
@@ -26,8 +24,8 @@ namespace MobileIdleBuilder
             "Start",
             "Reach the Oxygen wall",
             "Unlock Chemistry",
-            "Research Iron Convergence",
-            "Research Ecosystems",
+            "Unlock Biology",
+            "Unlock Engineering",
             "Your first Ascension",
         };
         // loc:end
@@ -42,9 +40,14 @@ namespace MobileIdleBuilder
             if (save == null) return 1;
             if (save.ascensionCount > 0) return 6;
             var have = new HashSet<string>(save.unlockedResearch ?? new List<string>());
-            if (have.Contains(EcosystemResearch)) return 5;
-            if (have.Contains(IronResearch))      return 4;
-            if (save.unlockedWorlds != null && save.unlockedWorlds.Contains(WorldGate.Chemistry)) return 3;
+            // Tiers 4 and 5 hold Biology's and Engineering's own tracks. They opened at Iron Convergence and Ecosystems until
+            // 2026-12-17, when both moved to the end of an Engineering run.
+            if (save.unlockedWorlds != null)
+            {
+                if (save.unlockedWorlds.Contains(WorldGate.Engineering)) return 5;
+                if (save.unlockedWorlds.Contains(WorldGate.Biology))     return 4;
+                if (save.unlockedWorlds.Contains(WorldGate.Chemistry))   return 3;
+            }
             if (have.Contains(OxygenWallResearch)) return 2;
             if (oxygenWallPrereqs != null)
             {

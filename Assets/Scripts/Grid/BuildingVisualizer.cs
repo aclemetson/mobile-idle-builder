@@ -75,7 +75,6 @@ namespace MobileIdleBuilder
         private static readonly Color InRangePreviewColor = new Color(0.35f, 1f, 0.75f);  // bright teal-green — inside a generator's radius during placement
         private static readonly Color EntropySinkFoam    = EntropySinkStructure.Ice; // Maxwell's Demon footprint outline (cool)
         private static readonly Color MoleculeTeal        = new Color(0.2f, 0.8f, 0.8f);   // Molecular Synthesizer base
-        private static readonly Color FabricatorViolet     = new Color(0.6f, 0.4f, 0.95f);  // Component Fabricator base
         private const float LowHoleScale = 0.55f; // holes on a low plinth, which has little face to fill
         /// <summary>
         /// The base colour a building's model is built with, by structure kind (the same values SyncBuildings
@@ -87,7 +86,6 @@ namespace MobileIdleBuilder
                 BuildingStructureKind.MolecularSynthesizer   => MoleculeTeal,
                 BuildingStructureKind.MaterialsForge         => Color.white,   // baked colours; the tint multiplies
                 BuildingStructureKind.ScrewDrill             => Color.white,
-                BuildingStructureKind.ComponentFabricator    => FabricatorViolet,
                 _ when CrystalStructure.Handles(kind)        => CrystalStructure.BodyColor,
                 _ when BioOrganismStructure.Handles(kind)    => BioOrganismStructure.BodyColor,
                 _                                            => DefaultCubeColor,
@@ -216,225 +214,25 @@ namespace MobileIdleBuilder
 
                 if (!_spawnedCubes.ContainsKey(cell))
                 {
-                    var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                    cube.name = $"Building_{x}_{y}";
-                    cube.transform.SetParent(gridRenderer.transform);
-                    float cs = gridRenderer.CellSize;
-                    cube.transform.localPosition = new Vector3(
-                        (x + (fw - 1) * 0.5f) * cs, 0.5f, (y + (fh - 1) * 0.5f) * cs);
-                    float gap = cs * 0.2f;
-                    cube.transform.localScale = new Vector3(cs * fw - gap, 1f, cs * fh - gap);
-                    var mr = cube.GetComponent<MeshRenderer>();
-                    if (_buildingMaterial != null)
-                        mr.sharedMaterial = _buildingMaterial;
-                    mr.shadowCastingMode = ShadowCastingMode.Off;
-                    mr.receiveShadows    = false;
-
-                    // Field-collector buildings (anything carrying CollectorData) resemble the field
-                    // they sit on, so their base colour is the field colour rather than plain white.
-                    // Bespoke procedural structure selector (data-driven; set at placement/load).
                     var styleKind = em.HasComponent<BuildingVisualStyle>(ent)
                         ? (BuildingStructureKind)em.GetComponentData<BuildingVisualStyle>(ent).Kind
                         : BuildingStructureKind.None;
-
-                    bool  isCollector  = em.HasComponent<CollectorData>(ent);
-                    Color baseColor    = DefaultCubeColor;
-                    bool  fieldPending = false;
-                    bool  isCrystal    = CrystalStructure.Handles(styleKind);          // Chemistry's growing crystals
-                    bool  isOrganism   = BioOrganismStructure.Handles(styleKind);      // Biology's living buildings
-                    bool  isEnergy     = EnergyConstructStructure.Handles(styleKind);   // Physics energy constructs
-                    bool  isDrill      = styleKind == BuildingStructureKind.ScrewDrill; // Metallurgy's Metal Harvester
-                    bool  isCrewLook   = CrewBuildingStructure.Handles(styleKind);      // the crew world's Forge glow buildings
-                    Color fieldColor   = DefaultCubeColor;
-                    if (isCollector)
+                    int springOut = (int)OutputDirection.South;
+                    if (styleKind == BuildingStructureKind.Spring && em.HasBuffer<PlacedPortData>(ent))
                     {
-                        var f0 = FieldGenerator.GetFieldAt(x, y);
-                        if (f0 != null) fieldColor = f0.fieldColor;
+                        var ports = em.GetBuffer<PlacedPortData>(ent);
+                        for (int p = 0; p < ports.Length; p++)
+                            if (ports[p].PortType == (int)PortType.Output) { springOut = ports[p].Facing; break; }
                     }
-                    if (isEnergy)
+                    var spec = new ModelSpec
                     {
-                        // The footprint outline takes the tints; the Harvester glows in its field's colour.
-                        baseColor = isCollector ? fieldColor : EnergyConstructStructure.SigilColor(styleKind);
-                        if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
-                    }
-                    else if (isCrewLook)
-                    {
-                        baseColor = Color.white; // colours are baked; the tint multiplies them
-                    }
-                    else if (isCrystal || isOrganism || isDrill)
-                    {
-                        baseColor = BaseColorFor(styleKind, isSink: false); // stone and tissue have their own colours
-                        if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
-                    }
-                    else if (isCollector)
-                    {
-                        var field = FieldGenerator.GetFieldAt(x, y);
-                        if (field != null) baseColor = field.fieldColor;
-                        else fieldPending = true; // field not spawned yet (load ordering) — resolve later
-                    }
-                    else if (isPhagocyte)
-                    {
-                        baseColor = BioOrganismStructure.BodyColor; // tissue has its own colours
-                    }
-                    else if (isSink)
-                    {
-                        baseColor = EntropySinkFoam; // cool foam; power/hover tints restore to it, not white
-                    }
-                    else if (styleKind == BuildingStructureKind.MolecularSynthesizer)
-                    {
-                        baseColor = MoleculeTeal; // teal molecule base
-                    }
-                    else if (styleKind == BuildingStructureKind.MaterialsForge)
-                    {
-                        baseColor = Color.white; // the forge's colours are baked; the tint multiplies them
-                    }
-                    else if (styleKind == BuildingStructureKind.ComponentFabricator)
-                    {
-                        baseColor = FabricatorViolet; // violet precision-core base
-                    }
-
-                    // PresenceReceiver owns all colour state for this cube; _baseColors remembers the
-                    // logical base so power/hover tints restore to it (not white) afterwards.
-                    var pr = cube.AddComponent<PresenceReceiver>();
-                    pr.SetBaseColor(baseColor);
+                        Kind = styleKind, IsCollector = em.HasComponent<CollectorData>(ent),
+                        IsSink = isSink, IsPhagocyte = isPhagocyte,
+                        X = x, Y = y, Fw = fw, Fh = fh, SpringOutDir = springOut,
+                    };
+                    var cube = BuildModel(ent, spec, withPresence: true, out Color baseColor, out bool fieldPending);
                     _baseColors[cell] = baseColor;
-
-                    // Swap the cube for the procedural spindle structure — a round body tapering to a
-                    // singularity point, with a flat front facade + emission aperture facing the output.
-                    if (isCrystal)
-                    {
-                        // Chemistry's crystals (incl. the Extractor collector): uniform cell scale.
-                        cube.name = $"{styleKind}_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        int outDir = (int)OutputDirection.South;
-                        Material water = null;
-                        if (styleKind == BuildingStructureKind.Spring)
-                        {
-                            if (em.HasBuffer<PlacedPortData>(ent))
-                            {
-                                var ports = em.GetBuffer<PlacedPortData>(ent);
-                                for (int p = 0; p < ports.Length; p++)
-                                    if (ports[p].PortType == (int)PortType.Output) { outDir = ports[p].Facing; break; }
-                            }
-                            if (_conveyorVisualizer == null) _conveyorVisualizer = FindAnyObjectByType<ConveyorVisualizer>();
-                            if (_conveyorVisualizer != null) water = _conveyorVisualizer.GetStreamMaterial();
-                        }
-                        cube.AddComponent<CrystalStructure>().Initialize(ent, styleKind, fieldColor, outDir, water);
-                        if (fieldPending) _pendingFieldColor[cell] = Time.time;
-                    }
-                    else if (isOrganism)
-                    {
-                        // Biology's living buildings (incl. the Organic Harvester collector): uniform cell scale.
-                        cube.name = $"{styleKind}_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<BioOrganismStructure>().Initialize(ent, styleKind, fieldColor);
-                        if (fieldPending) _pendingFieldColor[cell] = Time.time;
-                    }
-                    else if (isDrill)
-                    {
-                        // Metallurgy's screw drill on its ore seam: uniform cell scale, the hole glows in the ore's colour.
-                        cube.name = $"{styleKind}_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<MetalDrillStructure>().Initialize(ent, FieldGenerator.GetFieldAt(x, y));
-                        if (fieldPending) _pendingFieldColor[cell] = Time.time;
-                    }
-                    else if (isCrewLook)
-                    {
-                        // Crew world buildings: baked models in cells, centred on the footprint; a site rises as it is built.
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        if (cube.AddComponent<CrewBuildingStructure>().Initialize(ent, styleKind))
-                            cube.name = $"{styleKind}_{x}_{y}";
-                        else
-                        {
-                            // No mesh: back to the placeholder cube.
-                            cube.transform.localPosition = new Vector3((x + (fw - 1) * 0.5f) * cs, 0.5f, (y + (fh - 1) * 0.5f) * cs);
-                            cube.transform.localScale = new Vector3(cs * fw - gap, 1f, cs * fh - gap);
-                        }
-                    }
-                    else if (isEnergy)
-                    {
-                        // Physics buildings as energy constructs: uniform cell scale, the host is the footprint outline.
-                        cube.name = $"{styleKind}_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<EnergyConstructStructure>().Initialize(ent, styleKind, fw, fh,
-                            isCollector ? fieldColor : default);
-                        if (fieldPending) _pendingFieldColor[cell] = Time.time;
-                    }
-                    else if (isCollector)
-                    {
-                        cube.name = $"Collector_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<CollectorStructure>().Initialize(ent, baseColor);
-                        if (fieldPending) _pendingFieldColor[cell] = Time.time;
-                    }
-
-                    // Maxwell's Demon (entropy sink). In a living world (Biology) it is a Phagocyte, a giant cell that
-                    // eats the spares; elsewhere the sorting gate that fills the footprint. Belts flow on into the
-                    // gate (feeds drawn with the belt material), so Pass 3 draws no arrows for it.
-                    if (isPhagocyte)
-                    {
-                        // Its meshes are in footprint units: scale by the whole (square) footprint.
-                        cube.name = $"Phagocyte_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * (cs * Mathf.Min(fw, fh));
-                        cube.AddComponent<BioOrganismStructure>().InitializeSink(ent);
-                    }
-                    else if (isSink)
-                    {
-                        cube.name = $"Sink_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = new Vector3(cs * fw - gap, cs * fw - gap, cs * fh - gap);
-                        if (_conveyorVisualizer == null) _conveyorVisualizer = FindAnyObjectByType<ConveyorVisualizer>();
-                        cube.AddComponent<EntropySinkStructure>().Initialize(ent,
-                            _conveyorVisualizer != null ? _conveyorVisualizer.GetFlowMaterial() : null);
-                    }
-
-                    // Bespoke producer structures (data-driven via BuildingVisualStyle). Each sits on the
-                    // grid plane at uniform cell scale; their input/output holes are drawn in Pass 3 from
-                    // PlacedPortData.
-                    if (isEnergy || isCrystal || isOrganism || isDrill || isCrewLook)
-                    {
-                        // built above
-                    }
-                    else if (styleKind == BuildingStructureKind.MolecularSynthesizer)
-                    {
-                        cube.name = $"MolecularSynthesizer_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<MolecularSynthesizerStructure>().Initialize(ent);
-                    }
-                    else if (styleKind == BuildingStructureKind.MaterialsForge)
-                    {
-                        cube.name = $"MaterialsForge_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<MaterialsForgeStructure>().Initialize(ent);
-                    }
-                    else if (styleKind == BuildingStructureKind.ComponentFabricator)
-                    {
-                        cube.name = $"ComponentFabricator_{x}_{y}";
-                        cube.transform.localPosition = new Vector3(
-                            (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
-                        cube.transform.localScale = Vector3.one * cs;
-                        cube.AddComponent<ComponentFabricatorStructure>().Initialize(ent);
-                    }
-
+                    if (fieldPending) _pendingFieldColor[cell] = Time.time;
                     _spawnedCubes[cell] = cube;
                 }
             }
@@ -526,6 +324,243 @@ namespace MobileIdleBuilder
 
         // Shows each ground arrow only while its port still needs a belt. Runs after any belt or building
         // change, so deleting a belt brings its arrow straight back.
+        /// <summary>What a building's model needs besides its entity (a placement ghost has none).</summary>
+        internal struct ModelSpec
+        {
+            public BuildingStructureKind Kind;
+            public bool IsCollector, IsSink, IsPhagocyte;
+            public int  X, Y, Fw, Fh;
+            public int  SpringOutDir;   // a Spring's water leaves this way
+        }
+
+        /// <summary>
+        /// Builds a building's model at its footprint: the procedural structure for its look, or the placeholder cube.
+        /// <paramref name="ent"/> may be Entity.Null (the placement ghost): every structure then draws idle.
+        /// </summary>
+        /// <summary>
+        /// The placement ghost: the model <paramref name="building"/> will have with its footprint at
+        /// (<paramref name="x"/>, <paramref name="y"/>), drawn see-through by <see cref="PlacementGhostTint"/>.
+        /// It has no entity (structures draw idle) and no colliders. The caller destroys it.
+        /// </summary>
+        public GameObject BuildGhostModel(BuildingSO building, int x, int y, int fw, int fh, int springOutDir)
+        {
+            if (building == null || gridRenderer == null) return null;
+            var spec = new ModelSpec
+            {
+                Kind        = building.structureKind,
+                IsCollector = building.placementRule == PlacementRule.MustBeOnField,
+                X = x, Y = y, Fw = fw, Fh = fh, SpringOutDir = springOutDir,
+            };
+            var go = BuildModel(Entity.Null, spec, withPresence: false, out _, out _);
+            go.name = $"PlacementGhost_{building.id}";
+            foreach (var c in go.GetComponentsInChildren<Collider>(true))
+            {
+                c.enabled = false;
+                Destroy(c);
+            }
+            go.AddComponent<PlacementGhostTint>();
+            return go;
+        }
+
+        private GameObject BuildModel(Entity ent, in ModelSpec spec, bool withPresence, out Color baseColor, out bool fieldPending)
+        {
+            int  x = spec.X, y = spec.Y, fw = spec.Fw, fh = spec.Fh;
+            bool isSink = spec.IsSink, isPhagocyte = spec.IsPhagocyte;
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cube.name = $"Building_{x}_{y}";
+            cube.transform.SetParent(gridRenderer.transform);
+            float cs = gridRenderer.CellSize;
+            cube.transform.localPosition = new Vector3(
+                (x + (fw - 1) * 0.5f) * cs, 0.5f, (y + (fh - 1) * 0.5f) * cs);
+            float gap = cs * 0.2f;
+            cube.transform.localScale = new Vector3(cs * fw - gap, 1f, cs * fh - gap);
+            var mr = cube.GetComponent<MeshRenderer>();
+            if (_buildingMaterial != null)
+                mr.sharedMaterial = _buildingMaterial;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows    = false;
+
+            // Field-collector buildings (anything carrying CollectorData) resemble the field
+            // they sit on, so their base colour is the field colour rather than plain white.
+            // Bespoke procedural structure selector (data-driven; set at placement/load).
+            var styleKind = spec.Kind;
+
+            bool  isCollector  = spec.IsCollector;
+            baseColor          = DefaultCubeColor;
+            fieldPending       = false;
+            bool  isCrystal    = CrystalStructure.Handles(styleKind);          // Chemistry's growing crystals
+            bool  isOrganism   = BioOrganismStructure.Handles(styleKind);      // Biology's living buildings
+            bool  isEnergy     = EnergyConstructStructure.Handles(styleKind);   // Physics energy constructs
+            bool  isDrill      = styleKind == BuildingStructureKind.ScrewDrill; // Metallurgy's Metal Harvester
+            bool  isCrewLook   = CrewBuildingStructure.Handles(styleKind);      // the crew world's Forge glow buildings
+            Color fieldColor   = DefaultCubeColor;
+            if (isCollector)
+            {
+                var f0 = FieldGenerator.GetFieldAt(x, y);
+                if (f0 != null) fieldColor = f0.fieldColor;
+            }
+            if (isEnergy)
+            {
+                // The footprint outline takes the tints; the Harvester glows in its field's colour.
+                baseColor = isCollector ? fieldColor : EnergyConstructStructure.SigilColor(styleKind);
+                if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
+            }
+            else if (isCrewLook)
+            {
+                baseColor = Color.white; // colours are baked; the tint multiplies them
+            }
+            else if (isCrystal || isOrganism || isDrill)
+            {
+                baseColor = BaseColorFor(styleKind, isSink: false); // stone and tissue have their own colours
+                if (isCollector && FieldGenerator.GetFieldAt(x, y) == null) fieldPending = true;
+            }
+            else if (isCollector)
+            {
+                var field = FieldGenerator.GetFieldAt(x, y);
+                if (field != null) baseColor = field.fieldColor;
+                else fieldPending = true; // field not spawned yet (load ordering) — resolve later
+            }
+            else if (isPhagocyte)
+            {
+                baseColor = BioOrganismStructure.BodyColor; // tissue has its own colours
+            }
+            else if (isSink)
+            {
+                baseColor = EntropySinkFoam; // cool foam; power/hover tints restore to it, not white
+            }
+            else if (styleKind == BuildingStructureKind.MolecularSynthesizer)
+            {
+                baseColor = MoleculeTeal; // teal molecule base
+            }
+            else if (styleKind == BuildingStructureKind.MaterialsForge)
+            {
+                baseColor = Color.white; // the forge's colours are baked; the tint multiplies them
+            }
+
+            // PresenceReceiver owns all colour state for this cube; _baseColors remembers the
+            // logical base so power/hover tints restore to it (not white) afterwards.
+            if (withPresence) cube.AddComponent<PresenceReceiver>().SetBaseColor(baseColor);
+
+            // Swap the cube for the procedural spindle structure — a round body tapering to a
+            // singularity point, with a flat front facade + emission aperture facing the output.
+            if (isCrystal)
+            {
+                // Chemistry's crystals (incl. the Extractor collector): uniform cell scale.
+                cube.name = $"{styleKind}_{x}_{y}";
+                cube.transform.localPosition = new Vector3(
+                    (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                cube.transform.localScale = Vector3.one * cs;
+                int outDir = spec.SpringOutDir;
+                Material water = null;
+                if (styleKind is BuildingStructureKind.Spring or BuildingStructureKind.Calorimeter)
+                {
+                    // Their water is the streams' own: out of a Spring, and on into the Calorimeter's fire.
+                    if (_conveyorVisualizer == null) _conveyorVisualizer = FindAnyObjectByType<ConveyorVisualizer>();
+                    if (_conveyorVisualizer != null) water = _conveyorVisualizer.GetStreamMaterial();
+                }
+                cube.AddComponent<CrystalStructure>().Initialize(ent, styleKind, fieldColor, outDir, water);
+            }
+            else if (isOrganism)
+            {
+                // Biology's living buildings (incl. the Organic Harvester collector): uniform cell scale.
+                cube.name = $"{styleKind}_{x}_{y}";
+                cube.transform.localPosition = new Vector3(
+                    (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                cube.transform.localScale = Vector3.one * cs;
+                cube.AddComponent<BioOrganismStructure>().Initialize(ent, styleKind, fieldColor);
+            }
+            else if (isDrill)
+            {
+                // Metallurgy's screw drill on its ore seam: uniform cell scale, the hole glows in the ore's colour.
+                cube.name = $"{styleKind}_{x}_{y}";
+                cube.transform.localPosition = new Vector3(
+                    (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                cube.transform.localScale = Vector3.one * cs;
+                cube.AddComponent<MetalDrillStructure>().Initialize(ent, FieldGenerator.GetFieldAt(x, y));
+            }
+            else if (isCrewLook)
+            {
+                // Crew world buildings: baked models in cells, centred on the footprint; a site rises as it is built.
+                cube.transform.localPosition = new Vector3(
+                    (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                cube.transform.localScale = Vector3.one * cs;
+                if (cube.AddComponent<CrewBuildingStructure>().Initialize(ent, styleKind))
+                    cube.name = $"{styleKind}_{x}_{y}";
+                else
+                {
+                    // No mesh: back to the placeholder cube.
+                    cube.transform.localPosition = new Vector3((x + (fw - 1) * 0.5f) * cs, 0.5f, (y + (fh - 1) * 0.5f) * cs);
+                    cube.transform.localScale = new Vector3(cs * fw - gap, 1f, cs * fh - gap);
+                }
+            }
+            else if (isEnergy)
+            {
+                // Physics buildings as energy constructs: uniform cell scale, the host is the footprint outline.
+                cube.name = $"{styleKind}_{x}_{y}";
+                cube.transform.localPosition = new Vector3(
+                    (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                cube.transform.localScale = Vector3.one * cs;
+                cube.AddComponent<EnergyConstructStructure>().Initialize(ent, styleKind, fw, fh,
+                    isCollector ? fieldColor : default);
+            }
+            else if (isCollector)
+            {
+                cube.name = $"Collector_{x}_{y}";
+                cube.transform.localPosition = new Vector3(
+                    (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                cube.transform.localScale = Vector3.one * cs;
+                cube.AddComponent<CollectorStructure>().Initialize(ent, baseColor);
+            }
+
+            // Maxwell's Demon (entropy sink). In a living world (Biology) it is a Phagocyte, a giant cell that
+            // eats the spares; elsewhere the sorting gate that fills the footprint. Belts flow on into the
+            // gate (feeds drawn with the belt material), so Pass 3 draws no arrows for it.
+            if (isPhagocyte)
+            {
+                // Its meshes are in footprint units: scale by the whole (square) footprint.
+                cube.name = $"Phagocyte_{x}_{y}";
+                cube.transform.localPosition = new Vector3(
+                    (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                cube.transform.localScale = Vector3.one * (cs * Mathf.Min(fw, fh));
+                cube.AddComponent<BioOrganismStructure>().InitializeSink(ent);
+            }
+            else if (isSink)
+            {
+                cube.name = $"Sink_{x}_{y}";
+                cube.transform.localPosition = new Vector3(
+                    (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                cube.transform.localScale = new Vector3(cs * fw - gap, cs * fw - gap, cs * fh - gap);
+                if (_conveyorVisualizer == null) _conveyorVisualizer = FindAnyObjectByType<ConveyorVisualizer>();
+                cube.AddComponent<EntropySinkStructure>().Initialize(ent,
+                    _conveyorVisualizer != null ? _conveyorVisualizer.GetFlowMaterial() : null);
+            }
+
+            // Bespoke producer structures (data-driven via BuildingVisualStyle). Each sits on the
+            // grid plane at uniform cell scale; their input/output holes are drawn in Pass 3 from
+            // PlacedPortData.
+            if (isEnergy || isCrystal || isOrganism || isDrill || isCrewLook)
+            {
+                // built above
+            }
+            else if (styleKind == BuildingStructureKind.MolecularSynthesizer)
+            {
+                cube.name = $"MolecularSynthesizer_{x}_{y}";
+                cube.transform.localPosition = new Vector3(
+                    (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                cube.transform.localScale = Vector3.one * cs;
+                cube.AddComponent<MolecularSynthesizerStructure>().Initialize(ent);
+            }
+            else if (styleKind == BuildingStructureKind.MaterialsForge)
+            {
+                cube.name = $"MaterialsForge_{x}_{y}";
+                cube.transform.localPosition = new Vector3(
+                    (x + (fw - 1) * 0.5f) * cs, 0f, (y + (fh - 1) * 0.5f) * cs);
+                cube.transform.localScale = Vector3.one * cs;
+                cube.AddComponent<MaterialsForgeStructure>().Initialize(ent);
+            }
+            return cube;
+        }
+
         private void RefreshPortArrows()
         {
             if (_portArrows.Count == 0 || gridRenderer == null) return;

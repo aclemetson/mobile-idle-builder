@@ -713,28 +713,6 @@ namespace MobileIdleBuilder
             conveyorVisualizer?.RefreshAll();
         }
 
-        /// <summary>Every live split, for the save.</summary>
-        public List<BeltSplitData> CollectSplits()
-        {
-            var list = new List<BeltSplitData>();
-            if (!_queryReady) return list;
-            var entities = _segmentQuery.ToEntityArray(Allocator.Temp);
-            for (int i = 0; i < entities.Length; i++)
-            {
-                if (!_em.HasComponent<BeltSplit>(entities[i])) continue;
-                var s     = _em.GetComponentData<ConveyorSegmentData>(entities[i]);
-                var split = _em.GetComponentData<BeltSplit>(entities[i]);
-                list.Add(new BeltSplitData
-                {
-                    X = s.Cell.x, Y = s.Cell.y, Mask = split.Mask,
-                    W0 = split.W0, W1 = split.W1, W2 = split.W2, W3 = split.W3,
-                    F0 = split.F0, F1 = split.F1, F2 = split.F2, F3 = split.F3,
-                });
-            }
-            entities.Dispose();
-            return list;
-        }
-
         // Which sides feed this tile: belts (and split outputs) pointing at it, and an adjacent building output.
         private int InboundMaskOf(ConveyorSegmentData seg)
         {

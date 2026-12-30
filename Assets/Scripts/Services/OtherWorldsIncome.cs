@@ -81,6 +81,7 @@ namespace MobileIdleBuilder
             double mult = AdFree.IncomeMultiplier(save);
 
             long entropy = 0;
+            long made = 0;   // deliveries for the season's "deliver items" tasks (#642)
             double money = 0d;
             double lifetimeExtra = 0d;
             Dictionary<int, int> items = null;
@@ -88,6 +89,7 @@ namespace MobileIdleBuilder
             {
                 if (site == active || snaps[site]?.chains == null) continue;
                 var r = _earner.Tick(snaps[site], site, seconds, mult);
+                made += SeasonRules.Delivered(r.DemonDelivered);
                 entropy += r.EntropyEarned;
                 money   += r.MoneyEarned;
                 lifetimeExtra += r.LifetimeExtra;   // C10b: lifetime money counts the gross
@@ -127,6 +129,7 @@ namespace MobileIdleBuilder
                 MoneyPaid += money;
             }
             if (items != null) bridge.AddInventoryItems(items);
+            SeasonService.CreditOtherWorlds(made);   // other worlds deliver at 100% while you play
         }
 
         /// <summary>Hands the deliveries and life forms made since the last call to the world tasks and Evolution.</summary>
@@ -150,20 +153,6 @@ namespace MobileIdleBuilder
             _sites  ??= Resources.Load<SiteDatabaseSO>("SiteDatabase");
             int w = WorldLayout.WorldIndexForSiteIndex(_worlds, _sites, site);
             return _worlds?.allWorlds != null && w >= 0 && w < _worlds.allWorlds.Length ? _worlds.allWorlds[w]?.id : null;
-        }
-
-        /// <summary>
-        /// Entropy a second the worlds the player is not in are paying right now (full rate, speed burst and Ad-Free
-        /// included). 0 before the game is loaded.
-        /// </summary>
-        public static double RatePerSecond(SaveData save)
-        {
-            if (save?.siteSnapshots == null || save.currentRun == null) return 0d;
-            double rate = 0d;
-            for (int site = 0; site < save.siteSnapshots.Count; site++)
-                if (site != save.currentRun.activeSiteIndex) rate += WorldStats.LayoutRate(save.siteSnapshots[site]);
-            return rate * AdFree.IncomeMultiplier(save)
-                        * PremiumShopCalculator.GetSpeedBoostMultiplier(save.speedBoostExpiryUtc);
         }
     }
 }

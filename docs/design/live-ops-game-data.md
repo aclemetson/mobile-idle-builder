@@ -1,8 +1,8 @@
 # Live-ops game data in Unity Cloud (#530)
 
 Status: plan approved 2026-12-06 (owner decisions at the end), widened 2026-12-12 to the whole loop: collect,
-review, approve, publish, tell players ("Owner decisions (2026-12-12)" at the end). Schedule item l1. Phases 1,
-2 and 5 are done, and phase 3 (the game side) is built.
+review, approve, publish, tell players ("Owner decisions (2026-12-12)" at the end). Schedule item l1. Phases 1
+to 7 are done; the weekly review (phase 6, #768) was built 2026-12-28 on the admin site (section 4).
 
 ## Why this matters
 
@@ -198,6 +198,13 @@ it replaces the saved copy (`gamedata_pack.dat` in the save folder). One bad cha
 
 ## 4. Automated review
 
+**As built (#768, 2026-12-28):** UGS Analytics has no free export, so the review runs in the site's Worker on our own
+store, not in a GitHub job. As batches arrive, their pacing events go to a slim `pacing_events` table (no gzip to undo
+later). Every Monday the cron works out a review per environment (rules only, `src/pacing.js` in the site repo) and
+the admin page shows it with a checkbox per number. Approving it starts `apply-pacing-review.yml`, which builds the
+pack, opens a draft PR and publishes to qa. Steps and limits: `docs/runbooks/live-ops-data.md`, "Weekly review". The
+plan as first written:
+
 A scheduled GitHub workflow runs weekly, sharing the pull with #529 (PvE analytics), which needs the same
 data export:
 
@@ -234,7 +241,7 @@ every player on their next launch (#530 risk).
 | 3 (#765, built 2026-12-12) | **Runtime**: section 3. The `data_pack` dimension moved to the telemetry work | 3 d | `GameDataPackService`, `GameDataPackValues`, `GameDataPackTests` |
 | 4 (#766, built 2026-12-13) | **Publish workflow**: upload to CCD, then update this build's entry in the Remote Config pointer list (keep the other baselines, drop those below `update.minimum.*`) and the notice in one PUT; a `rollback_to` input; production approval | 1 d | Extends `publish-gamedata.yml` |
 | 5 (#767) | **Telemetry additions**: `wall_reached`, `world_unlocked`, run time on research and tier events | 0.5 d | Ship before the closed beta so the data exists |
-| 6 (#768) | **Weekly review job** with #529 | 2 d | Report and draft PR only |
+| 6 (#768, **built** 2026-12-28) | **Weekly review**: site page, rules, Apply Pacing Review workflow | 2 d | Draft PR, publishes to qa only |
 | 7 (#769) | **Docs and runbook**: `docs/runbooks/live-ops-data.md`, `feature-flags.md`, `data-pipeline.md`, `analytics.md` | 0.5 d | |
 
 That's about 9.5 days, which fits l1's 2 weeks. Phase 5 should land before the closed beta (2027-01-18) so

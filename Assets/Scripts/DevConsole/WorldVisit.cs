@@ -20,6 +20,19 @@ namespace MobileIdleBuilder.Dev
     /// </summary>
     public static class WorldVisit
     {
+        /// <summary>
+        /// A save as on a first install (g10, 2026-12-22): no prestige, research, achievements, upgrades or other
+        /// worlds, the starting entropy, and the main tutorial at its first step. Keeps <paramref name="playerId"/>
+        /// so cloud sync stays on the same account, and 'visit return' puts the real game back over it.
+        /// </summary>
+        public static SaveData FreshInstall(string playerId, long startingEntropy)
+        {
+            var save = new SaveData { playerId = playerId };
+            PrestigeRunReset.ResetRun(save, startingEntropy);
+            save.tutorial = new TutorialSaveData();   // step 0, active, first run not complete
+            return save;
+        }
+
         public static void PrepareFreshArrival(SaveData save, WorldSO world, int worldIndex,
                                                IReadOnlyList<string> siteIdsByIndex,
                                                Func<string, string> researchWorld,

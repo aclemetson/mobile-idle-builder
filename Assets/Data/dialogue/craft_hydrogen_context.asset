@@ -15,8 +15,8 @@ MonoBehaviour:
   lines:
   - speakerName: The Architect
     text: 'The final step: combine a proton and an electron. The electromagnetic
-      attraction between the positive nucleus and the negative lepton creates a stable
-      atomic orbital. Craft your hydrogen.'
+      attraction between the positive nucleus and the negative electron creates a
+      stable atomic orbital. Craft your hydrogen.'
     portrait: {fileID: 0}
     pauseGame: 1
     highlightTarget: 

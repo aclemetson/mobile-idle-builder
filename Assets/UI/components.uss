@@ -84,15 +84,6 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
-/* Smaller icon prefixed to each ingredient chip. */
-.recipe-input-icon {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-    margin-right: 2px;
-    -unity-background-scale-mode: scale-to-fit;
-}
-
 /* Codex row: icon + name + entry text. */
 .codex-row {
     flex-direction: row;
@@ -553,6 +544,7 @@
 
 .close-btn > .glyph-icon             { width: 16px; height: 16px; }
 .settings-btn > .glyph-icon          { width: 22px; height: 22px; }
+.drawer-handle > .glyph-icon         { width: 20px; height: 20px; }
 .shop-tab > .glyph-icon              { width: 12px; height: 12px; }
 .placement-confirm-btn > .glyph-icon { width: 26px; height: 26px; }
 .conveyor-icon-btn > .glyph-icon     { width: 16px; height: 16px; }

@@ -229,9 +229,10 @@ namespace MobileIdleBuilder.Tests
             var save = TutorialDoneSave();
             save.cyclotronLastRunUtc = Now.AddMinutes(-10).ToString("O");
             save.prestigeCount = 0;
+            save.tutorial.hasCompletedFirstRun = false;   // mid-tutorial: still locked
             Assert.IsNull(FromSave(save).CyclotronReadyIn);
 
-            save.prestigeCount = 10;
+            save.tutorial.hasCompletedFirstRun = true;    // opens with the end of the main tutorial (2026-12-22)
             var left = FromSave(save).CyclotronReadyIn;
             Assert.IsNotNull(left);
             Assert.AreEqual(CyclotronProgress.CooldownLeft(save, Now), left.Value);

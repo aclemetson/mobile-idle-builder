@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Neon Burning
   description: 'The Photon field, and Plasma from Hydrogen and its light: Magnesium
     from two Carbon and Silicon from Oxygen and Carbon burn inside it.'
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8ce59fbc431a3154daff46a601bfb271, type: 3}
   branch: 4
   prerequisites:
   - {fileID: 11400000, guid: 99e97a83dd18e7f4594e5ff435365dc6, type: 2}
@@ -35,6 +35,7 @@ MonoBehaviour:
   fieldCooldownMult: 1
   effects: []
   deliveries: []
+  worldDeliveries: []
   introDialogueId: lattice_photon_plasma
   unlocksItems:
   - {fileID: 11400000, guid: ffbf17ea0335f1f4a95224f9f5aec3ae, type: 2}

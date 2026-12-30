@@ -21,7 +21,7 @@ MonoBehaviour:
     highlightTarget: 
     action: 
   - speakerName: The Architect
-    text: 'It is two tiles by three: two rows of quark fields and one row of lepton
+    text: 'It is two tiles by three: two rows of quark fields and one row of electron
       fields under it. Turn it until every tile sits on its field.'
     portrait: {fileID: 0}
     pauseGame: 1

@@ -14,13 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: MobileIdleBuilder::MobileIdleBuilder.AchievementSO
   id: prog_buildings_50
   displayName: Industrial Complex
-  description: Place 50 buildings total.
+  description: Place 500 buildings total.
   icon: {fileID: 0}
-  isHidden: 1
+  isHidden: 0
   category: 0
   triggerType: 1
   triggerTargetId: 
-  triggerQuantity: 50
+  triggerQuantity: 500
+  lastRunShare: 0
+  optionalForBonus: 0
+  line: buildings
+  stage: 3
   rewards: []
   paidCurrencyReward: 25
   prestigeCurrencyReward: 0

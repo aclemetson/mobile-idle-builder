@@ -6,7 +6,7 @@
 
 Both use the same OS permission and the same Settings toggle.
 
-> Verified against: `feat/surge-notification-exact-alarms`, 2026-11-21.
+> Verified against: `feat/surge-notification-exact-alarms`, 2026-11-21; release/0.8, 2026-12-29 (audit #1060/#1057 fixes: ask timing, season kinds in the priority order).
 
 ## Files
 
@@ -47,12 +47,13 @@ Both use the same OS permission and the same Settings toggle.
 | `RewardsExpiring` | rewards | 2 h before the daily/weekly/monthly reset, only if `AchievementService.HasClaimable` for it | achievement resets |
 | `SurgeReady` | boosts | latest of: Entropy Surge cooldown, `BoostLock` (never blocks the surge since 2026-11-24, kept as a guard) and `SurgeMinAway` (2 h); the surge has no daily cap since #489. Only after the first prestige and with `ads.enabled` on | `adLastWatch`, `adWatchCounts` (`NotificationInputs.SurgeReadyDelay`) |
 | `Comeback24h` / `Comeback72h` | reminders | now + 24 h / 72 h (after the tutorial) | none |
+| `SeasonStart` / `SeasonLastDay` / `SeasonReward` | season | the season's start (a definition published ahead), the start of its last day, and 4 h out while a reached tier is waiting (`SeasonRules.Reminders`, filled by `SeasonService.FillNotifications`; `season.enabled` on, after the tutorial) | season definition and `SaveData.season` |
 
 The rules live in `NotificationPlanner` and are covered by the tests:
 - Anything less than 60 s away is skipped.
 - Quiet hours run from 22:00 to 08:00 device local time; anything that would land in them moves to 08:00.
 - Production alerts within 15 min of each other merge into one `ProductionCombined` ("Your foundry needs you"), fired at the latest time.
-- At most 3 notifications land in any 24 h, kept in priority order: storage > combined > research > craft > Cyclotron > boost > rewards expiring > daily > surge > comeback.
+- At most 3 notifications land in any 24 h, kept in priority order: storage > combined > research > craft > Cyclotron > boost > rewards expiring = season last day > daily = season reward = season start > surge > comeback (`NotificationPlanner.Priority`).
 - The surge reminder has a 2 h floor so a 15 min cooldown does not ping everyone who closes the app right after a surge. It cannot know whether an ad will be loaded.
 
 **Clocks:** the delays are measured against `GameClock.UtcNow` (the timers' own clock), and the fire time is
@@ -69,9 +70,11 @@ Ids are stable per kind (`1000 + kind`). Android sends with an explicit id, iOS 
     `notificationNextAskUtc` (30 days after the last answer, either answer).
   - Never asks once "Don't ask again" was ticked (`notificationNeverAsk`), or while notifications are already
     on (OS permission granted and the Settings toggle on).
-  - Shows about 8 s after the game is playable (`SaveData.tutorial.isActive == false` and `ECSLoadBridge.IsLoaded`,
-    so a new player gets it right after the tutorial), when no dialogue, `ConfirmPrompt` or save-conflict prompt
-    is open. It uses `ConfirmPrompt` with the `NotificationTexts.Prompt*` copy, a neutral button and the
+  - Shows about 8 s after the game is playable (`ECSLoadBridge.IsLoaded`, and the tutorial is over or past
+    `nucleon_loop_complete`, `NotificationAskPolicy.TutorialAllowsAsk`; g10 2026-12-23, moved earlier 2026-12-28: a new player
+    gets it about 5 minutes in, once the first automated loop (quarks to protons to the Demon) runs, so one who stops in
+    session one can still be reminded), when no dialogue, `ConfirmPrompt`, save-conflict prompt
+    or player-name card (`PlayerNamePromptController.IsOpen`) is open. It uses `ConfirmPrompt` with the `NotificationTexts.Prompt*` copy, a neutral button and the
     optional checkbox (`checkboxLabel`, read back from `ConfirmPrompt.CheckboxChecked`).
   - "Notify me" turns the toggle on, then shows the OS prompt, or opens the OS notification settings if the
     OS already denied it.
@@ -94,7 +97,7 @@ Ids are stable per kind (`1000 + kind`). Android sends with an explicit id, iOS 
   - On, denied: opens the OS notification settings, because the OS won't ask twice.
   - The toggle displays `IsActive`, not just the saved preference.
 - **Android:** target SDK is automatic (33+), so `POST_NOTIFICATIONS` is a runtime permission; the package adds the manifest entry.
-  - Four channels: `qf_production`, `qf_boosts` and `qf_rewards` at default importance, `qf_reminders` at low (silent). Players can mute each channel in OS settings.
+  - Five channels: `qf_production`, `qf_boosts`, `qf_rewards` and `qf_season` at default importance, `qf_reminders` at low (silent). Players can mute each channel in OS settings (the season reminders' switch).
   - **Exact alarms:** "Schedule at exact time" is `ExactWhenAvailable | AddScheduleExactPermission` (`3` in
     `NotificationsSettings.asset`), which adds `SCHEDULE_EXACT_ALARM` only. `USE_EXACT_ALARM` (auto-granted) is NOT
     added: Play restricts it to alarm-clock and calendar apps. When the OS allows exact alarms (below Android 12
@@ -114,7 +117,7 @@ Ids are stable per kind (`1000 + kind`). Android sends with an explicit id, iOS 
     instead, which still fires (OS-chosen time). Saver turned on later still holds the windowed alarms.
   - "Reschedule on Device Restart" is on, which adds `RECEIVE_BOOT_COMPLETED`.
 - **iOS:**
-  - "Request Authorization on App Launch" is OFF (the package default is on): we ask ourselves, after the tutorial.
+  - "Request Authorization on App Launch" is OFF (the package default is on): we ask ourselves, once the first factory loop runs (current step past `nucleon_loop_complete`, `NotificationAskPolicy.AskAfterStep`) or the tutorial is over.
   - Badge 1 per notification, cleared on open.
   - Local notifications need no Push capability or entitlement.
 
@@ -138,7 +141,7 @@ Ids are stable per kind (`1000 + kind`). Android sends with an explicit id, iOS 
 
   TestFlight and App Store builds use production APNs, so the dashboard's Apple key must have Sandbox = false. Xcode debug installs will not receive campaigns.
 
-  **Required:** Project Settings > Mobile Notifications > iOS > "Enable Push Notifications" (`UnityAddRemoteNotificationCapability` in `ProjectSettings/NotificationsSettings.asset`) must be on, with "Use APS Release Environment" on. The native code skips `registerForRemoteNotifications` when that Info.plist key is false, so the push SDK gets an empty token, throws "Failed to register", and no `notificationServices` event is sent (found on 0.6.37). Keep the two "request authorization on app launch" options off: we ask after the tutorial.
+  **Required:** Project Settings > Mobile Notifications > iOS > "Enable Push Notifications" (`UnityAddRemoteNotificationCapability` in `ProjectSettings/NotificationsSettings.asset`) must be on, with "Use APS Release Environment" on. The native code skips `registerForRemoteNotifications` when that Info.plist key is false, so the push SDK gets an empty token, throws "Failed to register", and no `notificationServices` event is sent (found on 0.6.37). Keep the two "request authorization on app launch" options off: we ask ourselves, once the first factory loop runs (see the opt-in card above).
 
   `IOSRichPushNotificationPostProcess` also adds a Notification Service Extension target, `notificationservice` (bundle id `<app id>.notificationservice`, for images in pushes). Cloud signing (`-allowProvisioningUpdates` with the Admin App Store Connect key) creates its App ID and profile. Package 4.0.2 writes that target's ARCHS without the closing parenthesis; `Assets/Scripts/Editor/IOSPushExtensionFix.cs` (order 2) repairs it. Re-check both after a push package update.
 - **Dev console:** `push status` shows whether the device is registered, why not if it isn't, and the device token (paste it into the dashboard's "Test on Device").
