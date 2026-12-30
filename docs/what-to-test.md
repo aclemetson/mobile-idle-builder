@@ -7,5 +7,6 @@
   Each "- " point is also an item on the testers' checklist page (studio site /testers/, read at the build's tag), so
   write each one as something a tester can try and answer Works / Problem.
 -->
-- Recipes: open the Recipes panel and a building's recipe picker. Ingredients are now a table (icon, name, Have or In, Need). Check nothing is cut off, icons are clear, and cards with two or more ingredients grow to fit.
-- Try it in Spanish too: the table headers are translated.
+- Settings > Support > Tester page opens a page for your build: try the checklist and send it.
+- Report a bug (QA builds) opens the bug form on that page: send a short test report.
+- Recipes panel and building recipe picker: ingredient tables show icon, name, Have or In, Need, with nothing cut off.
